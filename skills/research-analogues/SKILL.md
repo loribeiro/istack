@@ -9,7 +9,7 @@ Comece por uma pergunta que uma fonte possa mudar. Registre a decisão local, a 
 
 ## Procure mecanismos, inclusive evidência contrária
 
-1. Gere termos neutros para ação, restrição e tipo de falha. Use vocabulário de áreas vizinhas e traduza para o idioma da literatura. Exclua nomes internos, dados privados e detalhes desnecessários. O reframe do pstack, quando disponível, ajuda com termos iniciais.
+1. Gere termos neutros para ação, restrição e tipo de falha. Use vocabulário de áreas vizinhas e traduza para o idioma da literatura. Exclua nomes internos, dados privados e detalhes desnecessários. Para ampliar os termos iniciais com reframe, siga o [adaptador do pstack](../impact-mode/references/pstack.md).
 2. Siga um caminho do mecanismo à fonte original e outro da falha a críticas ou condições de quebra. Busque uma implementação documentada ou avaliação independente. Trate versões, espelhos e resumos do mesmo estudo como uma única origem.
 3. Abra cada fonte que sustenta a recomendação. Vincule afirmação, autor ou instituição, título, seção ou figura e URL verificável. Diferencie prova condicionada, simulação, experimento de campo e descrição de implementação. Um resumo sustenta somente o que declara. Não reproduza ganhos numéricos como previsões locais.
 4. Confronte a opção mais promissora com uma concorrente ou uma variante mais simples. Se resultados divergirem, teste primeiro diferenças de população, informação, métrica e referência. Priorize a evidência mais próxima da decisão e declare o que continua incompatível.

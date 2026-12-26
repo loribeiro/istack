@@ -1,6 +1,13 @@
 # istack no Claude Code
 
-O marketplace e o plugin se chamam **istack**. O identificador de instalação é `istack@istack`. Os comandos começam com `/istack:`. As 13 skills compartilham os mesmos arquivos usados pelo Codex. O pacote não registra hooks, servidores MCP, agentes ou tarefas em segundo plano. A integração com o pstack é opcional.
+A partir da versão 0.4.0, a instalação de **istack@istack** inclui **pstack@istack**. O marketplace privado declara a dependência e aponta para o [commit revisado de backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7). O Claude Code baixa o repositório público e registra os dois plugins separadamente. Mantenha ambos habilitados no mesmo escopo. Dispense o clone manual do pstack e o cadastro de um segundo marketplace.
+
+| Plugin | Conteúdo verificado no Claude Code 2.1.153 |
+|---|---|
+| `istack@istack` 0.4.0 | 13 skills com o prefixo `/istack:` |
+| `pstack@istack` 0.15.51 | 60 skills com o prefixo `/pstack:` e dois agentes |
+
+Nenhum dos dois declara hooks ou servidores MCP nesta revisão. A dependência usa o espelho citado acima. Se já instalou outra distribuição do pstack, verifique possíveis duplicações do prefixo `/pstack:` em `/plugin`.
 
 ## 1. Confirme o acesso ao GitHub
 
@@ -52,7 +59,15 @@ Mantenha a pasta no lugar. Se já cadastrou o marketplace, use a origem existent
 
 ## 3. Use as skills
 
-Verifique no terminal com `claude plugin details istack@istack`. O inventário deve incluir 13 skills. Na sessão interativa, digite `/istack:` e selecione um comando.
+Confira se os dois plugins aparecem habilitados e sem erros. Se o pstack estiver ausente, repita a instalação do istack no mesmo escopo. Se estiver desativado, reative-o em `/plugin`.
+
+```sh
+claude plugin list --json
+claude plugin details istack@istack
+claude plugin details pstack@istack
+```
+
+Na sessão interativa, digite `/istack:` e selecione um comando.
 
 ```text
 /istack:impact-mode A fila de CI cresceu. Vale ampliar os executores? Faça apenas um diagnóstico e recomende a próxima medição.
@@ -67,7 +82,19 @@ Para usar diretamente uma especialidade, experimente um dos pedidos abaixo.
 /istack:design-experiment Como testar dois agendadores se ambos usam a mesma frota e o mesmo cache?
 ```
 
-O [índice de especialidades](../README.md#qual-caminho-usar) descreve os outros comandos. Python 3.10+ é necessário para os utilitários locais e os testes. A pesquisa de fontes públicas depende das ferramentas e permissões da sessão. Para usar o [adaptador opcional](../skills/impact-mode/references/pstack.md), informe ao Claude o caminho absoluto do checkout do pstack. Ele pode estar fora da pasta de cache do plugin.
+O [índice de especialidades](../README.md#qual-caminho-usar) descreve os outros comandos. Python 3.10+ é necessário para os utilitários locais e os testes. A pesquisa de fontes públicas depende das ferramentas e permissões da sessão. O [adaptador](../skills/impact-mode/references/pstack.md) prepara uma sugestão de comando quando a tarefa pede uma especialidade do pstack.
+
+### Como passar uma tarefa ao pstack
+
+Na revisão fixada, 59 skills do pstack usam `disable-model-invocation: true`. Você escolhe quando executá-las. A exceção é `setup-pstack`, que configura modelos e pode gravar regras pessoais. A instalação dispensa essa configuração.
+
+Por exemplo, após definir um experimento, use na mesma conversa:
+
+```text
+/pstack:benchmark-checklist Revise o desenho acima para detectar viés de cache e de carga. Apenas análise, sem alterar arquivos.
+```
+
+Com resultados medidos, volte a `/istack:verify-impact` para avaliar se vale expandir a mudança.
 
 ## Atualização e remoção
 
@@ -76,29 +103,32 @@ Para um marketplace cadastrado a partir de um clone local, atualize esse clone a
 ```sh
 claude plugin marketplace update istack
 claude plugin update istack@istack
-claude plugin details istack@istack
+claude plugin install istack@istack
+claude plugin list --json
 ```
 
-Reabra a sessão ou execute `/reload-plugins`. Se o catálogo já atualizou o plugin, a segunda etapa pode indicar que a versão é a mais recente.
+Na migração de 0.3.0 para 0.4.0 com Claude Code 2.1.153, `update` atualizou o istack sem buscar a nova dependência. Repetir `install` resolveu a pendência. Use o escopo original em todos os comandos. Reabra a sessão ou execute `/reload-plugins`.
 
-Para remover a instalação de usuário e o catálogo, execute na ordem abaixo. Para uma instalação local, acrescente `--scope local` aos dois comandos dentro do projeto.
+Para remover os dois plugins e o catálogo de usuário, execute na ordem abaixo. Para uma instalação local, acrescente `--scope local` aos dois comandos dentro do projeto.
 
 ```sh
 claude plugin uninstall istack@istack
 claude plugin marketplace remove istack
 ```
 
+Para conservar o pstack, mantenha o marketplace registrado e confira o estado da dependência após desinstalar o istack.
+
 Se você já criou links manuais em `~/.claude/skills/`, pode ver tanto `/impact-mode` quanto `/istack:impact-mode`. Use o comando com prefixo para escolher o plugin. Remova apenas os links manuais que você reconhece se quiser evitar duplicação. O instalador do Codex continua usando `.agents/skills/`.
 
 ## Desenvolvimento
 
-Para testar as skills sem cadastrar um marketplace, na raiz do clone execute `claude --plugin-dir "$PWD"`. Para validar o pacote em um clone com Git, Python 3.10+ e Claude Code, execute:
+Se já tiver um checkout do pstack na revisão indicada, teste os dois diretórios com `claude --plugin-dir "$PWD" --plugin-dir "$PWD/../pstack"` na raiz do istack. Para validar o pacote em um clone com Git, Python 3.10+ e Claude Code, execute:
 
 ```sh
 python3 -m unittest discover -s tests
 python3 tools/check_claude.py
 ```
 
-O segundo comando prepara um diretório temporário com os caminhos rastreados pelo Git, valida os dois manifestos em modo estrito, instala o pacote, confere inventário e recursos e remove a instalação. Não faz chamadas a modelos. Use `git add` nos novos arquivos antes de validar. A versão fica em [plugin.json](../.claude-plugin/plugin.json). Incremente-a a cada versão distribuída para atualizar o cache dos clientes. O [marketplace](../.claude-plugin/marketplace.json) aponta para a raiz e usa a versão do plugin.
+O segundo comando prepara um diretório temporário com os caminhos rastreados pelo Git, valida os dois manifestos em modo estrito, instala apenas pelo comando do istack, baixa o pstack do GitHub, confere o commit instalado, as regras de invocação, o inventário e os recursos e remove a instalação. Não faz chamadas a modelos. Use `git add` nos novos arquivos antes de validar. A versão fica em [plugin.json](../.claude-plugin/plugin.json). Incremente-a a cada versão distribuída para atualizar o cache dos clientes. O [marketplace](../.claude-plugin/marketplace.json) aponta para a raiz e usa a versão do plugin.
 
-Documentação oficial do Claude Code sobre [instalação e acesso privado](https://code.claude.com/docs/en/plugins/install), [catálogos](https://code.claude.com/docs/en/plugins/create-marketplace) e [manifestos](https://code.claude.com/docs/en/plugins/manifest-reference).
+Documentação oficial do Claude Code sobre [instalação e acesso privado](https://code.claude.com/docs/en/plugins/install), [catálogos](https://code.claude.com/docs/en/plugins/create-marketplace), [dependências](https://code.claude.com/docs/en/plugins/dependencies) e [manifestos](https://code.claude.com/docs/en/plugins/manifest-reference).

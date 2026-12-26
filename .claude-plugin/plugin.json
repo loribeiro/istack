@@ -1,6 +1,6 @@
 {
   "name": "istack",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Impact Stack reúne 13 skills para diagnosticar problemas de engenharia, modelar decisões, testar hipóteses e verificar o impacto de mudanças.",
   "author": {
     "name": "loribeiro",
@@ -8,5 +8,13 @@
   },
   "homepage": "https://github.com/loribeiro/istack#readme",
   "repository": "https://github.com/loribeiro/istack",
-  "keywords": ["engineering", "decision-making", "experimentation", "modeling"]
+  "keywords": [
+    "engineering",
+    "decision-making",
+    "experimentation",
+    "modeling"
+  ],
+  "dependencies": [
+    "pstack"
+  ]
 }

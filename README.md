@@ -1,6 +1,6 @@
 # istack
 
-Um conjunto de 13 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. Comece por **/istack:impact-mode** no Claude Code ou **$impact-mode** no Codex. Você também pode chamar cada especialidade diretamente. O pstack é uma integração opcional.
+Um conjunto de 13 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. Comece por **/istack:impact-mode** no Claude Code ou **$impact-mode** no Codex. Você também pode chamar cada especialidade diretamente.
 
 ## Claude Code
 
@@ -12,9 +12,11 @@ O istack é um plugin nativo com marketplace no próprio repositório privado. C
 /reload-plugins
 ```
 
+O Claude Code instala também `pstack@istack` diretamente do [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7) na revisão fixada pelo catálogo. Os dois plugins precisam estar habilitados. Quem já tem a versão 0.3.0 deve seguir a [atualização](docs/claude-code.md#atualização-e-remoção).
+
 Experimente `/istack:impact-mode A equipe quer dobrar os executores de CI. Que informação pode mudar essa decisão?`
 
-Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para configurar acesso privado, limitar a instalação ao projeto, verificar as 13 skills, atualizar ou remover o plugin. O pstack é opcional.
+Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para configurar acesso privado, limitar a instalação ao projeto, verificar as 13 skills, atualizar ou remover o plugin. Quando fizer sentido, o istack sugere um comando como `/pstack:architect` para você executar na mesma conversa.
 
 ## Codex e exemplos locais
 
@@ -59,9 +61,9 @@ O [caso de um executor de CI](examples/ci.md) percorre as quatro especialidades.
 | Rever uma entrega | [verify-impact](skills/verify-impact/SKILL.md) · [capitalize](skills/capitalize/SKILL.md) |
 | Conduzir o conjunto | [impact-mode](skills/impact-mode/SKILL.md) · [ficha de decisão](skills/impact-mode/references/decision.md) |
 
-## Integração opcional
+## Integração opcional no Codex
 
-O checkout de referência fica fora deste projeto. Se já existir, execute apenas a checagem. Para obter a revisão fixada em uma pasta irmã nova, execute a partir da raiz do istack.
+No Claude Code, pule esta etapa. No Codex, o checkout de referência fica fora deste projeto. Se já existir, execute apenas a checagem. Para obter a revisão fixada em uma pasta irmã nova, execute a partir da raiz do istack.
 
 ```sh
 git clone https://github.com/backnotprop/pstack.git ../pstack

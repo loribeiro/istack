@@ -21,13 +21,13 @@ O [checkout analisado](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb1
 
 1. **Rigor proporcional.** Uma edição local com teste claro não precisa de pesquisa. Uma escolha com efeitos compartilhados deve ter dono, critério de recuo e observação do efeito. A falta de um modelo formal não impede a correção de um erro trivial.
 2. **Um único registro.** A [ficha](../skills/impact-mode/references/decision.md) liga perda, mecanismo, propriedade, experimento e efeito. Cada skill pode devolver somente o trecho que mudou a escolha.
-3. **Integração opcional.** O [adaptador](../skills/impact-mode/references/pstack.md) busca o checkout vizinho ou um caminho fornecido. O script verifica o HEAD e alterações visíveis ao Git em skills e agents. Isso detecta divergência acidental e não constitui isolamento nem autenticação do fornecedor. Use uma origem de confiança.
+3. **Dependência no Claude Code.** O manifesto e o catálogo declaram `dependencies: ["pstack"]`. O catálogo resolve o nome em `pstack@istack` e fornece repositório e commit. O Claude Code instala cada plugin em seu próprio diretório. O [adaptador](../skills/impact-mode/references/pstack.md) prepara a passagem de contexto para o usuário invocar a skill escolhida. No Codex, a integração é opcional. O script verifica o HEAD e alterações visíveis ao Git em skills e agents do checkout indicado.
 4. **Portabilidade.** Links relativos mantêm as especialidades juntas. O pstack pode depender de ferramentas do host, modelos, credenciais e recursos de outros plugins. Não instalar essas dependências implicitamente. Na ausência de suporte, registrar a limitação e seguir com o trabalho local permitido.
 5. **Sem fork inicial.** Avaliar um fork apenas se a integração exigir mudanças internas impossíveis de acomodar no adaptador. Manter a licença e a autoria do projeto original em qualquer redistribuição futura. Nenhuma cópia do pstack é distribuída aqui.
 
 ## Atualização controlada
 
-Compare o checkout novo em uma pasta separada com a revisão de [version.lock](../integrations/pstack/version.lock). Revise mudanças em autonomia, roteamento, efeitos externos, modelos e caminhos de arquivos. Atualize o adaptador e o pin no mesmo commit depois de rodar a suíte e repetir os cenários com a nova revisão. Mantenha a anterior disponível para recuo.
+Compare o checkout novo em uma pasta separada com a revisão de [version.lock](../integrations/pstack/version.lock). Revise mudanças em autonomia, roteamento, efeitos externos, modelos e caminhos de arquivos. Atualize juntos o campo `source.sha` de pstack no [catálogo](../.claude-plugin/marketplace.json), `version.lock`, a versão do istack e o adaptador. Confira a instalação limpa e o caminho de atualização antes de publicar. Repita os cenários com a nova revisão. Mantenha a anterior disponível para recuo.
 
 ## Evidência e lacunas
 

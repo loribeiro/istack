@@ -1,12 +1,38 @@
-# Adaptador local para pstack
+# Integração com o pstack
+
+## Claude Code
+
+O marketplace do istack instala `pstack@istack` como dependência. Use o prefixo `/pstack:` e dispense um checkout manual. Se houver dúvida sobre a instalação, confira `claude plugin list --json` e procure os dois IDs habilitados, sem erros, no mesmo escopo.
+
+As rotas abaixo exigem invocação pelo usuário na revisão fixada. Se uma delas ajudar, ofereça um comando pronto para colar, preenchido com os dados da entrada. Escolha uma única rota. Continue o trabalho autorizado que puder fazer diretamente. Não acione por conta própria uma skill manual, não contorne a restrição lendo seu arquivo no cache e não atribua ao pstack uma tarefa ainda não executada.
+
+| Necessidade | Comando para o usuário |
+|---|---|
+| Entender a origem de uma decisão ou explicar código | `/pstack:why` ou `/pstack:how` |
+| Encontrar termos em outros domínios | `/pstack:reframe` |
+| Comparar desenhos de implementação | `/pstack:architect` |
+| Revisar uma medição de desempenho | `/pstack:benchmark-checklist` |
+| Criar ou manter uma verificação formal | `/pstack:create-formal-verification-skill` ou `/pstack:maintain-formal-verification-skill` |
+| Implementar com teste primeiro | `/pstack:tdd` |
+| Conduzir o fluxo completo quando solicitado | `/pstack:poteto-mode` |
+
+Exemplo de passagem para uma análise sem mudanças:
+
+```text
+/pstack:benchmark-checklist Revise o ensaio de CI descrito acima. Compare o p95 da fila com a mesma carga e cache. Identifique o que invalida a comparação. Apenas análise, sem editar arquivos nem abrir PR.
+```
+
+Quando o usuário trouxer o resultado, retome a decisão em `/istack:verify-impact` se houver medição de efeito. Se faltar evidência, especifique o menor teste necessário.
+
+## Codex e outros ambientes com checkout opcional
 
 Quando houver integração, procure o diretório pstack ao lado do repositório istack ou no caminho indicado pelo operador. A partir do diretório real desta referência, a raiz do istack fica três níveis acima. Rode `python3 tools/setup.py --check-pstack CAMINHO` nessa raiz. A checagem imprime a pasta verificada. Só consulte o checkout aprovado nessa execução. Se faltar ou divergir, explique a lacuna e use a rota local.
 
-## Entrada
+## Entrada comum aos dois ambientes
 
 Transfira objetivo sem solução embutida, versão de partida, restrições, autorização, contraexemplo, teste de aceite e limite de dano. Se o pedido é uma recomendação, preserve o modo de leitura. Se a decisão ainda está em aberto, um PR seria prematuro.
 
-## Seleção
+## Consulta local fora do Claude Code
 
 Consulte no checkout os arquivos correspondentes ao trabalho atual. O pstack é um conjunto de instruções lidas pelo agente, sem processo residente. Respeite a política de invocação de cada ambiente.
 

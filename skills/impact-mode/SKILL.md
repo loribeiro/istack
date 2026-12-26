@@ -19,7 +19,7 @@ Leia apenas os SKILL.md irmãos relevantes, relativos a esta pasta. Reaproveite 
 | Duas situações exigem decisões diferentes ou há várias políticas possíveis | [Abstrair](../abstract-problem/SKILL.md). Para transferência entre áreas, [buscar análogos](../research-analogues/SKILL.md). Para decidir quantitativamente, [modelar](../mathematical-modeling/SKILL.md). | Modelo mínimo, limite de validade e alternativa simples |
 | Risco de perda, concorrência ou ambiguidade de domínio | [Especificar](../specify-behavior/SKILL.md) | Propriedade observável e história que a viola |
 | Intervenção incerta | [Desenhar experimento](../design-experiment/SKILL.md). [Simular](../simulate/SKILL.md) se for mais barato ou seguro. | Veredito com perdas, limites e referência |
-| Entrega definida | Use o [adaptador](references/pstack.md) quando aplicável. Para frentes concorrentes, [dimensionar paralelismo](../optimize-orchestration/SKILL.md). | Versão aceita, verificação e lacunas |
+| Entrega definida | Consulte o [adaptador do pstack](references/pstack.md). No Claude Code, prepare o comando manual se ele ajudar. Para frentes concorrentes, [dimensionar paralelismo](../optimize-orchestration/SKILL.md). | Versão aceita, verificação e lacunas |
 | Mudança já entregue | [Verificar impacto](../verify-impact/SKILL.md) e [capitalizar](../capitalize/SKILL.md) se houver ganho reutilizável | Decisão sobre a solução separada da decisão sobre o aprendizado |
 
 ## Como integrar uma investigação quantitativa

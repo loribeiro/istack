@@ -10,7 +10,19 @@
     {
       "name": "istack",
       "source": "./",
-      "description": "Impact Stack para engenharia de software. Comece com /istack:impact-mode."
+      "description": "Impact Stack para engenharia de software. Comece com /istack:impact-mode.",
+      "dependencies": [
+        "pstack"
+      ]
+    },
+    {
+      "name": "pstack",
+      "source": {
+        "source": "github",
+        "repo": "backnotprop/pstack",
+        "sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7"
+      },
+      "description": "Skills e agentes de engenharia do pstack, mantidos por terceiros. Comece com /pstack:poteto-mode."
     }
   ]
 }

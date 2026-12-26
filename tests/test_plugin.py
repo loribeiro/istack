@@ -10,13 +10,27 @@ class ClaudePlugin(unittest.TestCase):
         folder = ROOT / ".claude-plugin"
         catalog = json.loads((folder / "marketplace.json").read_text())
         self.assertEqual(catalog["name"], "istack")
-        entry, = catalog["plugins"]
+        self.assertCountEqual([p["name"] for p in catalog["plugins"]], ["istack", "pstack"])
+        entry = next(p for p in catalog["plugins"] if p["name"] == "istack")
         self.assertEqual(entry["source"], "./")
         manifest = json.loads((ROOT / entry["source"] / ".claude-plugin/plugin.json").read_text())
         self.assertEqual(manifest["name"], "istack")
         self.assertEqual(entry["name"], manifest["name"])
         self.assertNotIn("version", entry)
         self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
+
+    def test_dependency_is_native_and_pinned_to_reviewed_checkout(self):
+        folder = ROOT / ".claude-plugin"
+        catalog = json.loads((folder / "marketplace.json").read_text())
+        plugins = {p["name"]: p for p in catalog["plugins"]}
+        manifest = json.loads((folder / "plugin.json").read_text())
+        self.assertEqual(manifest["dependencies"], ["pstack"])
+        self.assertEqual(plugins["istack"]["dependencies"], manifest["dependencies"])
+        pin = (ROOT / "integrations/pstack/version.lock").read_text().strip()
+        self.assertRegex(pin, r"^[a-f0-9]{40}$")
+        self.assertEqual(plugins["pstack"]["source"], {
+            "source": "github", "repo": "backnotprop/pstack", "sha": pin
+        })
 
     def test_portable_skill_tree(self):
         files = list((ROOT / "skills").glob("*/SKILL.md"))

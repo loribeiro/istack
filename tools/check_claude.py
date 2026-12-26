@@ -2,9 +2,12 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
+
+from setup import check_pstack
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -14,9 +17,13 @@ def check(work):
     if not binary:
         raise SystemExit("Claude Code não encontrado no PATH.")
     cli = str(Path(binary).absolute())
-    env = {k: os.environ[k] for k in ("PATH", "LANG", "LC_ALL", "SystemRoot") if k in os.environ}
+    # The dependency is public. Respect network settings without passing account tokens.
+    keep = {"PATH", "LANG", "LC_ALL", "SYSTEMROOT", "HTTPS_PROXY", "HTTP_PROXY",
+            "ALL_PROXY", "NO_PROXY", "GIT_SSL_CAINFO", "SSL_CERT_FILE"}
+    env = {k: v for k, v in os.environ.items() if k.upper() in keep}
     env.update(HOME=str(work), CLAUDE_CONFIG_DIR=str(work / ".claude"),
-               CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", NO_COLOR="1")
+               CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", NO_COLOR="1",
+               CLAUDE_CODE_PLUGIN_PREFER_HTTPS="1", GIT_TERMINAL_PROMPT="0")
 
     def plugin(*args):
         result = subprocess.run([cli, "plugin", *args], cwd=work, env=env,
@@ -40,25 +47,45 @@ def check(work):
     plugin("marketplace", "add", str(source))
     plugin("install", "istack@istack")
     entries = json.loads(plugin("list", "--json"))
-    matches = [p for p in entries if p["id"] == "istack@istack" and p["enabled"]
-               and p["version"] == manifest["version"]]
-    if len(matches) != 1:
-        raise SystemExit("Plugin ausente, desativado ou em outra versão.")
-    installed = Path(matches[0]["installPath"]).resolve()
-    if not installed.is_relative_to(work.resolve()):
-        raise SystemExit("Instalação fora da configuração descartável.")
+
+    def installed_plugin(name):
+        matches = [p for p in entries if p["id"] == f"{name}@istack"]
+        if len(matches) != 1 or not matches[0]["enabled"] or matches[0].get("errors"):
+            raise SystemExit(f"Instalação inválida de {name}: {matches}")
+        path = Path(matches[0]["installPath"]).resolve(strict=True)
+        if not path.is_relative_to(work.resolve()):
+            raise SystemExit("Instalação fora da configuração descartável.")
+        return path, matches[0]["version"]
+
+    installed, version = installed_plugin("istack")
+    dependency, dep_version = installed_plugin("pstack")
+    if version != manifest["version"] or installed == dependency:
+        raise SystemExit("Versão do istack ou diretório da dependência incorreto.")
+    check_pstack(dependency)
     for folder in ("skills", "tools", "integrations"):
         for file in (source / folder).rglob("*"):
             if file.is_file() and file.read_bytes() != (installed / file.relative_to(source)).read_bytes():
                 raise SystemExit(f"Conteúdo divergente no pacote: {file.name}")
-    details = plugin("details", "istack@istack")
-    names = sorted(f.parent.name for f in (source / "skills").glob("*/SKILL.md"))
-    if not names or any(name not in details for name in names):
-        raise SystemExit(f"Inventário de skills incompleto.\n{details}")
-    print(f"istack {manifest['version']} · {len(names)} skills reconhecidas.")
+    for name, path, release, count in (("istack", installed, version, 13),
+                                       ("pstack", dependency, dep_version, 60)):
+        details = plugin("details", f"{name}@istack")
+        files = list((path / "skills").glob("*/SKILL.md"))
+        names = {f.parent.name for f in files}
+        if len(names) != count or not names.issubset(set(re.findall(r"[a-z0-9-]+", details))):
+            raise SystemExit(f"Inventário de skills incompleto.\n{details}")
+        if name == "pstack":
+            adapter = (installed / "skills/impact-mode/references/pstack.md").read_text()
+            commands = set(re.findall(r"/pstack:([a-z0-9-]+)", adapter))
+            if "poteto-mode" not in commands or not commands.issubset(names):
+                raise SystemExit(f"Comandos do adaptador divergentes: {commands - names}")
+            manual = {f.parent.name for f in files
+                      if "disable-model-invocation: true" in f.read_text().split("---", 2)[1]}
+            if manual != names - {"setup-pstack"}:
+                raise SystemExit("Revise as regras de invocação do pstack.")
+        print(f"{name} {release} · {len(names)} skills reconhecidas.")
     plugin("uninstall", "istack@istack")
     plugin("marketplace", "remove", "istack")
-    if any(p["id"] == "istack@istack" for p in json.loads(plugin("list", "--json"))):
+    if json.loads(plugin("list", "--json")):
         raise SystemExit("O plugin ainda consta na lista de instalações.")
 
 
