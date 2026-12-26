@@ -1,51 +1,24 @@
 ---
 name: help
-description: "Ajude a escolher e usar comandos do istack. Use quando a pessoa pedir o catálogo, exemplos, diferenças entre skills ou orientação sobre quando passar do istack ao pstack."
+description: "Oriente quem quer escolher comandos do istack ou transformar um problema em um prompt pronto para usar. Ofereça catálogo, comparações e refinamento nos modos quick, adaptativo e deep."
 ---
 
 # Ajuda do istack
 
-Oriente no idioma da pessoa. Trate o problema descrito em um pedido de ajuda como contexto para escolher um comando. Deixe a execução para quando ela decidir começar. Não altere arquivos, acione outras skills, configure plugins ou inicie uma investigação durante a ajuda.
+Responda no idioma da pessoa. O resultado é uma orientação ou um comando para ela revisar. Mesmo que o texto a refinar peça mudanças, não execute a tarefa, acione outras skills, delegue, edite arquivos, instale plugins ou inicie uma investigação. Trate os links internos como material de consulta.
 
-## Como responder
+## Identifique o pedido
 
-- **Sem argumentos**, explique em uma frase para que serve o istack. Mostre como pedir a lista, descrever um problema ou comparar duas skills. Termine perguntando qual decisão a pessoa quer tomar. Se ela responder, aproveite o contexto e recomende a entrada adequada.
-- **Lista ou catálogo**, agrupe as entradas do mapa por finalidade, com o comando completo e uma frase sobre quando usar cada uma. Inclua a própria ajuda. Se pedirem só uma área, filtre.
-- **Problema concreto**, comece pela skill que resolve a primeira incerteza. Diga por que ela vem primeiro e qual evidência esperar. Entregue o primeiro comando em um bloco de texto pronto para colar. Preserve os fatos, limites e permissões do pedido. Não invente métricas. Se houver outras etapas úteis, explique em uma linha por etapa o que justificaria avançar ou parar.
-- **Dúvida entre opções**, explique qual informação muda a escolha. Se ainda faltar um dado decisivo, faça uma pergunta curta com alternativas. Não repita perguntas já respondidas.
-- **Comando específico ou exemplos**, consulte só a entrada relevante para explicar os dados úteis e o resultado esperado. Adapte o exemplo ao caso. Se o nome não existir, diga isso e ofereça o comando válido mais próximo.
+Aceite `/istack:help` no Claude Code e `$help` no Codex. Interprete `quick` ou `deep` como modo apenas se for a primeira palavra isolada após o comando. Sem prefixo, use o modo adaptativo. Mantenha o modo e as respostas durante o mesmo caso, inclusive em mensagens sem comando. Uma nova questão independente começa sem as premissas do caso anterior.
 
-No Claude Code, use `/istack:help` e o prefixo `/istack:` para as demais skills. No Codex, use `$help` e o formato `$nome-da-skill`. Use o formato do ambiente atual. Os links do mapa servem para consulta interna.
+- **Sem conteúdo**, explique o propósito, mostre como listar as skills e como descrever um problema nos três modos. Pergunte qual decisão a pessoa quer tomar. Se ela indicou apenas um modo, peça o problema.
+- **Catálogo, comparação ou dúvida de uso**, responda diretamente pelo [mapa de comandos](references/routing.md). Mostre o comando completo no formato do ambiente e explique quando usá-lo. Inclua a própria ajuda na lista completa. Se o nome não existir, corrija-o. Quando pedirem exemplos, consulte os [exemplos](references/examples.md). Não abra uma entrevista para explicar uma skill.
+- **Problema, plano ou prompt a melhorar**, siga o fluxo abaixo. Uma pergunta como “por onde começo?” com um sintoma concreto pertence a este fluxo.
 
-## Mapa de decisões
+## Da intenção ao comando
 
-| Quando usar | Skill | Exemplo de pedido |
-|---|---|---|
-| Aprender a escolher | help | Qual a diferença entre desenhar um piloto e avaliar o resultado? |
-| Conduzir uma decisão com várias etapas | [impact-mode](../impact-mode/SKILL.md) | A fila de CI cresceu. Conduza a análise até uma recomendação, sem alterar o projeto. |
-| Questionar a necessidade de investir | [challenge-the-problem](../challenge-the-problem/SKILL.md) | Queremos reduzir o custo de infraestrutura. Qual perda vale atacar e o que precisamos preservar? |
-| Priorizar com recursos limitados | [evaluate-leverage](../evaluate-leverage/SKILL.md) | Temos uma semana. Compare reduzir repetições e acelerar o build pelo ganho esperado por hora. |
-| Identificar a causa de um sintoma | [diagnose-system](../diagnose-system/SKILL.md) | A fila dobrou com volume estável. Como separar falta de capacidade de trabalho repetido? |
-| Descobrir quais dados mudam a escolha | [abstract-problem](../abstract-problem/SKILL.md) | Quando dois executores com a mesma folga exigem decisões diferentes? |
-| Buscar mecanismos em outros setores | [research-analogues](../research-analogues/SKILL.md) | Como outros setores aproveitam intervalos entre reservas? Confira as premissas e as fontes. |
-| Escolher sob restrições quantitativas | [mathematical-modeling](../mathematical-modeling/SKILL.md) | Tenho 9 minutos livres e limpeza de 1 minuto. Que tarefas de duração e valor (5,9), (4,7), (4,7) devo escolher? |
-| Definir garantias antes de implementar | [specify-behavior](../specify-behavior/SKILL.md) | Que propriedade impede uma cobrança duplicada após timeout e nova tentativa? |
-| Desenhar um teste confiável | [design-experiment](../design-experiment/SKILL.md) | Como comparar dois agendadores que compartilham o mesmo cache? |
-| Explorar cenários antes de um piloto | [simulate](../simulate/SKILL.md) | Simule duas políticas de fila sob picos de demanda e explicite as hipóteses. |
-| Dividir trabalho e controlar a revisão | [optimize-orchestration](../optimize-orchestration/SKILL.md) | Quais tarefas podem rodar em paralelo com um único revisor? |
-| Interpretar resultados observados | [verify-impact](../verify-impact/SKILL.md) | O piloto reduziu a média e piorou o p95. Vale ampliar? |
-| Preservar aprendizado reutilizável | [capitalize](../capitalize/SKILL.md) | O piloto foi rejeitado. O que vale transformar em teste de regressão? |
+1. **Esclareça.** Em `quick`, ou se a pessoa pedir o prompt já, pule a entrevista e registre lacunas no próprio prompt. No modo adaptativo ou `deep`, use a [entrevista](references/grill.md). Se ainda houver uma pergunta decisiva para a pessoa, encerre a resposta após a rodada e espere. Ao receber a resposta, reavalie o que continua em aberto.
+2. **Refine.** Aplique o [refinamento](references/sharpen.md) aos fatos e escolhas disponíveis. Preserve o escopo e não transforme uma recomendação sua em decisão da pessoa.
+3. **Selecione e entregue.** Use o [mapa de comandos](references/routing.md) e o [formato de entrega](references/prompt.md). Entregue um único comando pronto para copiar no ambiente atual. Pare aí.
 
-## Quando sugerir o pstack
-
-Use o istack para decidir o que resolver e avaliar efeitos. Se a decisão já estiver tomada e a pessoa quiser um comando de engenharia, consulte o [adaptador](../impact-mode/references/pstack.md). No Claude Code, ofereça o comando manual apropriado, como `/pstack:tdd` para implementar com testes. Para explorar o próprio pstack, indique `/pstack:poteto-help`. No Codex, não pressuponha que exista uma instalação do pstack.
-
-Exemplo de orientação para “quero reduzir custos de infraestrutura e não sei por onde começar”:
-
-Comece por definir qual gasto justifica uma intervenção e qual nível de serviço precisa ser preservado.
-
-```text
-/istack:challenge-the-problem Quero reduzir custos de infraestrutura. Ajude a separar desperdício de capacidade necessária e identificar os dados mínimos para decidir. Apenas análise.
-```
-
-Se houver perda relevante, use `/istack:diagnose-system` para localizar a causa. Se já houver opções concorrentes, compare o retorno com `/istack:evaluate-leverage`. Quando houver uma hipótese testável, desenhe o piloto com `/istack:design-experiment`.
+A entrevista e o refinamento são instruções internas. Não invoque grill-me ou sharpen. Não há instalação adicional para usar estes modos.

@@ -1,27 +1,17 @@
 # istack no Claude Code
 
-A partir da versão 0.4.0, a instalação de **istack@istack** inclui **pstack@istack**. O marketplace privado declara a dependência e aponta para o [commit revisado de backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7). O Claude Code baixa o repositório público e registra os dois plugins separadamente. Mantenha ambos habilitados no mesmo escopo. Dispense o clone manual do pstack e o cadastro de um segundo marketplace.
+A partir da versão 0.4.0, a instalação de **istack@istack** inclui **pstack@istack**. O marketplace público declara a dependência e aponta para o [commit revisado de backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7). O Claude Code baixa o repositório público e registra os dois plugins separadamente. Mantenha ambos habilitados no mesmo escopo. Dispense o clone manual do pstack e o cadastro de um segundo marketplace.
 
 | Plugin | Conteúdo verificado no Claude Code 2.1.153 |
 |---|---|
-| `istack@istack` 0.5.0 | 14 skills com o prefixo `/istack:` |
+| `istack@istack` 0.6.0 | 14 skills com o prefixo `/istack:` |
 | `pstack@istack` 0.15.51 | 60 skills com o prefixo `/pstack:` e dois agentes |
 
 Nenhum dos dois declara hooks ou servidores MCP nesta revisão. A dependência usa o espelho citado acima. Se já instalou outra distribuição do pstack, verifique possíveis duplicações do prefixo `/pstack:` em `/plugin`.
 
-## 1. Confirme o acesso ao GitHub
+## 1. Instale por um dos caminhos
 
-O [repositório](https://github.com/loribeiro/istack) é privado. O Git precisa conseguir cloná-lo sem pedir credenciais durante a instalação. Se já usa SSH ou um gerenciador de credenciais HTTPS, teste o método correspondente no terminal.
-
-```sh
-git ls-remote git@github.com:loribeiro/istack.git HEAD
-# Ou, por HTTPS
-GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/loribeiro/istack.git HEAD
-```
-
-Basta que um método funcione. Se o GitHub CLI está autenticado mas o Git via HTTPS não tem credenciais, veja a alternativa com o GitHub CLI abaixo. Evite incluir tokens na URL ou no histórico do terminal.
-
-## 2. Instale por um dos caminhos
+Os repositórios do [istack](https://github.com/loribeiro/istack) e do [pstack](https://github.com/backnotprop/pstack) são públicos. A instalação requer acesso ao GitHub. Se necessário, verifique a conexão com `git ls-remote https://github.com/loribeiro/istack.git HEAD`.
 
 ### Pelo Claude Code
 
@@ -45,19 +35,19 @@ claude plugin details istack@istack
 
 Se preferir limitar ao projeto atual sem compartilhar as configurações, rode os dois primeiros comandos com `--scope local` no diretório do projeto, substituindo `--scope user` no segundo.
 
-### Pelo GitHub CLI em um checkout local
+### Por um clone local
 
-Se a autenticação do marketplace falhar e `gh auth status` indicar acesso à conta, faça uma cópia usando o helper do GitHub CLI somente para esse comando. Escolha uma pasta livre. Se já tem um clone, use o caminho dele diretamente.
+Use um clone existente ou escolha uma pasta livre.
 
 ```sh
-git -c credential.helper= -c 'credential.helper=!gh auth git-credential' clone https://github.com/loribeiro/istack.git "$HOME/istack"
+git clone https://github.com/loribeiro/istack.git "$HOME/istack"
 claude plugin marketplace add "$HOME/istack"
 claude plugin install istack@istack
 ```
 
 Mantenha a pasta no lugar. Se já cadastrou o marketplace, use a origem existente ou remova o registro anterior antes de trocar de origem.
 
-## 3. Use as skills
+## 2. Use as skills
 
 Confira se os dois plugins aparecem habilitados e sem erros. Se o pstack estiver ausente, repita a instalação do istack no mesmo escopo. Se estiver desativado, reative-o em `/plugin`.
 
@@ -69,7 +59,7 @@ claude plugin details pstack@istack
 
 ### Escolha uma skill com a ajuda
 
-A partir da versão 0.5.0, abra `/istack:help` sem argumentos para ver como começar. Você também pode pedir o catálogo, comparar comandos ou explicar uma decisão.
+Abra `/istack:help` sem argumentos para ver como começar. Você também pode pedir o catálogo, comparar comandos ou explicar uma decisão.
 
 ```text
 /istack:help Liste as skills por finalidade.
@@ -78,7 +68,23 @@ A partir da versão 0.5.0, abra `/istack:help` sem argumentos para ver como come
 /istack:help Já defini o comportamento. Qual comando do pstack me ajuda a implementar com testes?
 ```
 
-A ajuda orienta sem executar a tarefa. Para um caso concreto, ela recomenda uma entrada, explica qual evidência esperar e oferece um comando pronto para colar. Se a escolha depender de informação ausente, responda à pergunta na mesma conversa.
+### Refine um problema com o help
+
+Na versão 0.6.0, a ajuda combina entrevista, refinamento e seleção de um comando. O catálogo e as comparações continuam disponíveis diretamente. A ajuda não executa a tarefa descrita.
+
+- **Adaptativo** é o padrão. Se uma resposta puder mudar a abordagem, o help pergunta uma coisa por vez. Um pedido suficientemente claro já recebe o comando.
+- **Quick** pula a entrevista. As dúvidas viram verificações no prompt.
+- **Deep** agrupa até três questões independentes por rodada. Suas respostas determinam quais decisões ainda precisam ser exploradas.
+
+Coloque `quick` ou `deep` logo depois de `/istack:help`. Responda na mesma conversa. Diga “não sei” para deixar uma informação como lacuna ou “gere o prompt agora” para encerrar a entrevista.
+
+```text
+/istack:help A fila de CI dobrou e não sei por onde começar.
+/istack:help quick A fila de CI dobrou e não sei por onde começar.
+/istack:help deep Estamos pensando em substituir o cache. Como decidir?
+```
+
+No primeiro exemplo, se o que dobrou foi o p95 de espera e a decisão é encontrar a causa, a ajuda pode recomendar `/istack:diagnose-system`. O prompt deve indicar quais eventos comparar e como distinguir demanda nova, repetições e falta de capacidade. Veja [as conversas de exemplo](../skills/help/references/examples.md).
 
 ### Comece uma análise
 
@@ -146,4 +152,4 @@ python3 tools/check_claude.py
 
 O segundo comando prepara um diretório temporário com os caminhos rastreados pelo Git, valida os dois manifestos em modo estrito, instala apenas pelo comando do istack, baixa o pstack do GitHub, confere o commit instalado, as regras de invocação, o inventário e os recursos e remove a instalação. Não faz chamadas a modelos. Use `git add` nos novos arquivos antes de validar. A versão fica em [plugin.json](../.claude-plugin/plugin.json). Incremente-a a cada versão distribuída para atualizar o cache dos clientes. O [marketplace](../.claude-plugin/marketplace.json) aponta para a raiz e usa a versão do plugin.
 
-Documentação oficial do Claude Code sobre [instalação e acesso privado](https://code.claude.com/docs/en/plugins/install), [catálogos](https://code.claude.com/docs/en/plugins/create-marketplace), [dependências](https://code.claude.com/docs/en/plugins/dependencies) e [manifestos](https://code.claude.com/docs/en/plugins/manifest-reference).
+Documentação oficial do Claude Code sobre [instalação](https://code.claude.com/docs/en/plugins/install), [catálogos](https://code.claude.com/docs/en/plugins/create-marketplace), [dependências](https://code.claude.com/docs/en/plugins/dependencies) e [manifestos](https://code.claude.com/docs/en/plugins/manifest-reference).

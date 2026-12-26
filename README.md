@@ -4,7 +4,7 @@ Um conjunto de 14 skills para escolher intervenções de engenharia, verificar o
 
 ## Claude Code
 
-O istack é um plugin nativo com marketplace no próprio repositório privado. Com acesso ao GitHub pelo Git, execute na sessão interativa do Claude Code, um comando por vez.
+O istack é um plugin nativo com marketplace no próprio repositório público. Com acesso ao GitHub pelo Git, execute na sessão interativa do Claude Code, um comando por vez.
 
 ```text
 /plugin marketplace add loribeiro/istack
@@ -14,16 +14,19 @@ O istack é um plugin nativo com marketplace no próprio repositório privado. C
 
 O Claude Code instala também `pstack@istack` diretamente do [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7) na revisão fixada pelo catálogo. Os dois plugins precisam estar habilitados. Quem já tem uma versão anterior deve seguir a [atualização](docs/claude-code.md#atualização-e-remoção).
 
-Experimente um pedido de orientação. A ajuda indica qual skill usar, explica o motivo e prepara o primeiro comando para copiar.
+### Da dúvida ao primeiro comando
 
-```text
-/istack:help
-/istack:help Liste as skills disponíveis.
-/istack:help Quero reduzir os custos de infraestrutura. Por onde começo?
-/istack:help Quando usar design-experiment ou verify-impact?
-```
+Descreva a situação com suas palavras. O help preserva as restrições, escolhe uma skill e devolve um prompt para revisar e copiar. A execução começa quando você envia o comando sugerido.
 
-Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para configurar acesso privado, limitar a instalação ao projeto, verificar as 14 skills, atualizar ou remover o plugin. Quando fizer sentido, o istack sugere um comando como `/pstack:architect` para você executar na mesma conversa.
+| Modo | Exemplo | Comportamento |
+|---|---|---|
+| Adaptativo | `/istack:help A fila de CI dobrou. Por onde começo?` | Pergunta o que dobrou se isso mudar a análise. |
+| Rápido | `/istack:help quick A fila de CI dobrou.` | Entrega o prompt imediatamente e inclui a verificação da métrica. |
+| Aprofundado | `/istack:help deep Vale trocar o cache?` | Explora decisões em rodadas, com alternativas e critérios de sucesso. |
+
+Para conhecer o catálogo, use `/istack:help Liste as skills`. No Codex, substitua `/istack:help` por `$help`. Veja [exemplos de conversa](skills/help/references/examples.md).
+
+Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para limitar a instalação ao projeto, verificar as 14 skills, atualizar ou remover o plugin. Quando fizer sentido, o istack sugere um comando como `/pstack:architect` para você executar na mesma conversa.
 
 ## Codex e exemplos locais
 

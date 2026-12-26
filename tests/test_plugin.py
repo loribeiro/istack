@@ -33,17 +33,45 @@ class ClaudePlugin(unittest.TestCase):
             "source": "github", "repo": "backnotprop/pstack", "sha": pin
         })
 
-    def test_help_covers_each_sibling_and_resolves_commands(self):
+    def test_help_references_are_reachable_from_entrypoint(self):
+        folder = ROOT / "skills/help"
+        entry = folder / "SKILL.md"
+        links = re.findall(r"\]\((references/[^)]+)\)", entry.read_text())
+        expected = {f"references/{name}.md" for name in
+                    ("grill", "sharpen", "routing", "prompt", "examples")}
+        self.assertEqual(set(links), expected)
+        self.assertEqual({folder / link for link in links}, set(folder.rglob("references/*.md")))
+
+    def test_help_covers_each_sibling(self):
         skills = ROOT / "skills"
-        help_file = skills / "help/SKILL.md"
-        content = help_file.read_text()
-        siblings = {file.parent.name for file in skills.glob("*/SKILL.md") if file != help_file}
-        routes = re.findall(r"\[([a-z0-9-]+)\]\(\.\./([a-z0-9-]+)/SKILL\.md\)", content)
-        self.assertCountEqual(routes, [(name, name) for name in siblings])
-        for file in (help_file, ROOT / "README.md", ROOT / "docs/claude-code.md"):
+        routing = skills / "help/references/routing.md"
+        links = re.findall(r"\[([^]]+)\]\(([^)]+/SKILL\.md)\)", routing.read_text())
+        routes = [(name, (routing.parent / target).resolve()) for name, target in links]
+        siblings = [(file.parent.name, file.resolve()) for file in skills.glob("*/SKILL.md")
+                    if file.parent.name != "help"]
+        self.assertCountEqual(routes, siblings)
+
+    def test_help_and_docs_use_installed_commands(self):
+        skills = ROOT / "skills"
+        names = {file.parent.name for file in skills.glob("*/SKILL.md")}
+        files = [ROOT / "README.md", ROOT / "docs/claude-code.md",
+                 *(skills / "help").rglob("*.md")]
+        for file in files:
             commands = set(re.findall(r"/istack:([a-z0-9-]+)", file.read_text()))
-            self.assertIn("help", commands)
-            self.assertFalse(commands - siblings - {"help"}, file)
+            self.assertFalse(commands - names, file)
+
+    def test_help_examples_start_with_one_real_destination(self):
+        skills = ROOT / "skills"
+        examples = (skills / "help/references/examples.md").read_text()
+        blocks = re.findall(r"```text\n(.*?)\n```", examples, re.S)
+        self.assertTrue(blocks)
+        for block in blocks:
+            command, body = block.split(maxsplit=1)
+            name = command.removeprefix("/istack:").removeprefix("$")
+            self.assertIn(command, (f"/istack:{name}", f"${name}"))
+            self.assertNotEqual(name, "help")
+            self.assertTrue((skills / name / "SKILL.md").is_file(), command)
+            self.assertNotRegex(body, r"(?m)^(?:/|\$)")
 
     def test_portable_skill_tree(self):
         files = list((ROOT / "skills").glob("*/SKILL.md"))

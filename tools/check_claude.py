@@ -75,7 +75,7 @@ def check(work):
             raise SystemExit(f"Inventário de skills incompleto.\n{details}")
         if name == "pstack":
             adapter = (installed / "skills/impact-mode/references/pstack.md").read_text()
-            guide = (installed / "skills/help/SKILL.md").read_text()
+            guide = "\n".join(f.read_text() for f in (installed / "skills/help").rglob("*.md"))
             commands = set(re.findall(r"/pstack:([a-z0-9-]+)", adapter + "\n" + guide))
             if "poteto-mode" not in commands or not commands.issubset(names):
                 raise SystemExit(f"Comandos do adaptador divergentes: {commands - names}")

@@ -25,6 +25,12 @@ O [checkout analisado](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb1
 4. **Portabilidade.** Links relativos mantêm as especialidades juntas. O pstack pode depender de ferramentas do host, modelos, credenciais e recursos de outros plugins. Não instalar essas dependências implicitamente. Na ausência de suporte, registrar a limitação e seguir com o trabalho local permitido.
 5. **Sem fork inicial.** Avaliar um fork apenas se a integração exigir mudanças internas impossíveis de acomodar no adaptador. Manter a licença e a autoria do projeto original em qualquer redistribuição futura. Nenhuma cópia do pstack é distribuída aqui.
 
+## Como o help prepara uma tarefa
+
+Desde a versão 0.6.0, [help](../skills/help/SKILL.md) seleciona referências sob demanda. A [entrevista](../skills/help/references/grill.md) identifica decisões em aberto. O [refinamento](../skills/help/references/sharpen.md) traduz as respostas em fontes, método e critério de verificação. O [mapa](../skills/help/references/routing.md) escolhe a entrada para o [prompt final](../skills/help/references/prompt.md). A conversa guarda as respostas. O plugin não adiciona armazenamento, hooks ou comandos públicos.
+
+A entrevista foi inspirada em [grill-me e grilling, de Matt Pocock](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md). O refinamento se inspira em [sharpen, de Lauren Tan, no espelho do pstack](https://github.com/backnotprop/pstack/blob/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7/skills/sharpen/SKILL.md). O istack usa instruções próprias, com profundidade ajustável, sem instalar o pacote de Matt Pocock ou invocar automaticamente comandos manuais do pstack.
+
 ## Atualização controlada
 
 Compare o checkout novo em uma pasta separada com a revisão de [version.lock](../integrations/pstack/version.lock). Revise mudanças em autonomia, roteamento, efeitos externos, modelos e caminhos de arquivos. Atualize juntos o campo `source.sha` de pstack no [catálogo](../.claude-plugin/marketplace.json), `version.lock`, a versão do istack e o adaptador. Confira a instalação limpa e o caminho de atualização antes de publicar. Repita os cenários com a nova revisão. Mantenha a anterior disponível para recuo.
