@@ -1,6 +1,6 @@
 # istack
 
-Um conjunto de 13 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. Comece por **/istack:impact-mode** no Claude Code ou **$impact-mode** no Codex. Você também pode chamar cada especialidade diretamente.
+Um conjunto de 14 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. Use **/istack:help** no Claude Code ou **$help** no Codex para escolher um comando. Para conduzir a análise, comece por **/istack:impact-mode** ou **$impact-mode**.
 
 ## Claude Code
 
@@ -12,11 +12,18 @@ O istack é um plugin nativo com marketplace no próprio repositório privado. C
 /reload-plugins
 ```
 
-O Claude Code instala também `pstack@istack` diretamente do [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7) na revisão fixada pelo catálogo. Os dois plugins precisam estar habilitados. Quem já tem a versão 0.3.0 deve seguir a [atualização](docs/claude-code.md#atualização-e-remoção).
+O Claude Code instala também `pstack@istack` diretamente do [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7) na revisão fixada pelo catálogo. Os dois plugins precisam estar habilitados. Quem já tem uma versão anterior deve seguir a [atualização](docs/claude-code.md#atualização-e-remoção).
 
-Experimente `/istack:impact-mode A equipe quer dobrar os executores de CI. Que informação pode mudar essa decisão?`
+Experimente um pedido de orientação. A ajuda indica qual skill usar, explica o motivo e prepara o primeiro comando para copiar.
 
-Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para configurar acesso privado, limitar a instalação ao projeto, verificar as 13 skills, atualizar ou remover o plugin. Quando fizer sentido, o istack sugere um comando como `/pstack:architect` para você executar na mesma conversa.
+```text
+/istack:help
+/istack:help Liste as skills disponíveis.
+/istack:help Quero reduzir os custos de infraestrutura. Por onde começo?
+/istack:help Quando usar design-experiment ou verify-impact?
+```
+
+Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para configurar acesso privado, limitar a instalação ao projeto, verificar as 14 skills, atualizar ou remover o plugin. Quando fizer sentido, o istack sugere um comando como `/pstack:architect` para você executar na mesma conversa.
 
 ## Codex e exemplos locais
 
@@ -52,6 +59,7 @@ O [caso de um executor de CI](examples/ci.md) percorre as quatro especialidades.
 
 | Situação | Entrada |
 |---|---|
+| Descobrir comandos e exemplos | [help](skills/help/SKILL.md) |
 | Escolher se vale investir | [challenge-the-problem](skills/challenge-the-problem/SKILL.md) · [evaluate-leverage](skills/evaluate-leverage/SKILL.md) |
 | Explicar uma perda | [diagnose-system](skills/diagnose-system/SKILL.md) |
 | Transferir soluções e modelar | [abstract-problem](skills/abstract-problem/SKILL.md) · [research-analogues](skills/research-analogues/SKILL.md) · [mathematical-modeling](skills/mathematical-modeling/SKILL.md) |
@@ -75,4 +83,4 @@ O comando de checagem não instala nem executa código do pstack. Em uma solicit
 
 ## Estado da validação
 
-As 13 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Na [segunda rodada](evals/round2.md), oito sessões decidiram corretamente entre comprar capacidade e consolidar trabalho repetido. O controle também acertou. Na [avaliação das quatro especialidades](evals/science/results.md), três atenderam a todos os critérios iniciais. A pesquisa teve um resultado parcial e uma nova sessão com um caso de múltiplas reservas. Ainda não há evidência de ganho de produtividade em projetos reais ou execução completa de PRs com pstack.
+As 14 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Na [segunda rodada](evals/round2.md), oito sessões decidiram corretamente entre comprar capacidade e consolidar trabalho repetido. O controle também acertou. Na [avaliação das quatro especialidades](evals/science/results.md), três atenderam a todos os critérios iniciais. A pesquisa teve um resultado parcial e uma nova sessão com um caso de múltiplas reservas. Ainda não há evidência de ganho de produtividade em projetos reais ou execução completa de PRs com pstack.

@@ -10,7 +10,7 @@
     {
       "name": "istack",
       "source": "./",
-      "description": "Impact Stack para engenharia de software. Comece com /istack:impact-mode.",
+      "description": "Impact Stack para engenharia de software. Escolha um comando com /istack:help ou comece com /istack:impact-mode.",
       "dependencies": [
         "pstack"
       ]

@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,9 +33,21 @@ class ClaudePlugin(unittest.TestCase):
             "source": "github", "repo": "backnotprop/pstack", "sha": pin
         })
 
+    def test_help_covers_each_sibling_and_resolves_commands(self):
+        skills = ROOT / "skills"
+        help_file = skills / "help/SKILL.md"
+        content = help_file.read_text()
+        siblings = {file.parent.name for file in skills.glob("*/SKILL.md") if file != help_file}
+        routes = re.findall(r"\[([a-z0-9-]+)\]\(\.\./([a-z0-9-]+)/SKILL\.md\)", content)
+        self.assertCountEqual(routes, [(name, name) for name in siblings])
+        for file in (help_file, ROOT / "README.md", ROOT / "docs/claude-code.md"):
+            commands = set(re.findall(r"/istack:([a-z0-9-]+)", file.read_text()))
+            self.assertIn("help", commands)
+            self.assertFalse(commands - siblings - {"help"}, file)
+
     def test_portable_skill_tree(self):
         files = list((ROOT / "skills").glob("*/SKILL.md"))
-        self.assertEqual(len(files), 13)
+        self.assertEqual(len(files), 14)
         self.assertIn(ROOT / "skills/impact-mode/SKILL.md", files)
         for item in files:
             self.assertFalse(item.parent.is_symlink())

@@ -66,7 +66,7 @@ def check(work):
         for file in (source / folder).rglob("*"):
             if file.is_file() and file.read_bytes() != (installed / file.relative_to(source)).read_bytes():
                 raise SystemExit(f"Conteúdo divergente no pacote: {file.name}")
-    for name, path, release, count in (("istack", installed, version, 13),
+    for name, path, release, count in (("istack", installed, version, 14),
                                        ("pstack", dependency, dep_version, 60)):
         details = plugin("details", f"{name}@istack")
         files = list((path / "skills").glob("*/SKILL.md"))
@@ -75,7 +75,8 @@ def check(work):
             raise SystemExit(f"Inventário de skills incompleto.\n{details}")
         if name == "pstack":
             adapter = (installed / "skills/impact-mode/references/pstack.md").read_text()
-            commands = set(re.findall(r"/pstack:([a-z0-9-]+)", adapter))
+            guide = (installed / "skills/help/SKILL.md").read_text()
+            commands = set(re.findall(r"/pstack:([a-z0-9-]+)", adapter + "\n" + guide))
             if "poteto-mode" not in commands or not commands.issubset(names):
                 raise SystemExit(f"Comandos do adaptador divergentes: {commands - names}")
             manual = {f.parent.name for f in files

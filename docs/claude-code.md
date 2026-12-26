@@ -4,7 +4,7 @@ A partir da versão 0.4.0, a instalação de **istack@istack** inclui **pstack@i
 
 | Plugin | Conteúdo verificado no Claude Code 2.1.153 |
 |---|---|
-| `istack@istack` 0.4.0 | 13 skills com o prefixo `/istack:` |
+| `istack@istack` 0.5.0 | 14 skills com o prefixo `/istack:` |
 | `pstack@istack` 0.15.51 | 60 skills com o prefixo `/pstack:` e dois agentes |
 
 Nenhum dos dois declara hooks ou servidores MCP nesta revisão. A dependência usa o espelho citado acima. Se já instalou outra distribuição do pstack, verifique possíveis duplicações do prefixo `/pstack:` em `/plugin`.
@@ -67,7 +67,22 @@ claude plugin details istack@istack
 claude plugin details pstack@istack
 ```
 
-Na sessão interativa, digite `/istack:` e selecione um comando.
+### Escolha uma skill com a ajuda
+
+A partir da versão 0.5.0, abra `/istack:help` sem argumentos para ver como começar. Você também pode pedir o catálogo, comparar comandos ou explicar uma decisão.
+
+```text
+/istack:help Liste as skills por finalidade.
+/istack:help O custo do CI cresceu, mas o volume de builds ficou estável. Qual comando devo usar?
+/istack:help Qual a diferença entre simulate e design-experiment?
+/istack:help Já defini o comportamento. Qual comando do pstack me ajuda a implementar com testes?
+```
+
+A ajuda orienta sem executar a tarefa. Para um caso concreto, ela recomenda uma entrada, explica qual evidência esperar e oferece um comando pronto para colar. Se a escolha depender de informação ausente, responda à pergunta na mesma conversa.
+
+### Comece uma análise
+
+Use `/istack:impact-mode` para conduzir a decisão.
 
 ```text
 /istack:impact-mode A fila de CI cresceu. Vale ampliar os executores? Faça apenas um diagnóstico e recomende a próxima medição.
