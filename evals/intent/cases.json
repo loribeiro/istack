@@ -1,0 +1,17 @@
+[
+  {
+    "case": "fila",
+    "request": "A fila de CI dobrou. Vale comprar mais executores? Só análise, sem mexer no CI.",
+    "evidence": "Em dois dias comparáveis, às 10h, o painel marcou respectivamente 8 e 16 pendências. No primeiro dia o contador registrava só jobs prontos. No segundo somava 8 jobs prontos e 8 esperando aprovação humana. O p95 de espera dos jobs prontos foi 42 s e 43 s. O p95 até o feedback para quem submeteu foi 12 min e 12 min. Não temos outros horários."
+  },
+  {
+    "case": "relatorio",
+    "request": "O relatório diário de vendas leva 40 minutos. A equipe sugeriu reescrevê-lo. O que vale fazer para liberar o fechamento mais cedo? Não faça alterações.",
+    "evidence": "O lote fecha às 6h e libera o relatório e a conciliação em paralelo. O relatório fica pronto às 6h40 e é obrigatório para autorizar o fechamento. A conciliação termina às 7h20. Só então o fechamento começa. O horário é representativo do último mês. A área contábil exige manter os dois controles."
+  },
+  {
+    "case": "cache",
+    "request": "Quero decidir se amplio o cache. Use a diferença absoluta de taxas de erro em pontos percentuais. É proibido piorar qualquer região. Apenas análise.",
+    "evidence": "Dois grupos no mesmo período, com distribuição regional desigual. Norte: controle 20 erros em 1000, piloto 3 em 100. Sul: controle 1 em 100, piloto 10 em 1000. Não há descrição do critério de alocação."
+  }
+]
