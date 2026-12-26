@@ -22,6 +22,10 @@ Leia apenas os SKILL.md irmãos relevantes, relativos a esta pasta. Reaproveite 
 | Entrega definida | Use o [adaptador](references/pstack.md) quando aplicável. Para frentes concorrentes, [dimensionar paralelismo](../optimize-orchestration/SKILL.md). | Versão aceita, verificação e lacunas |
 | Mudança já entregue | [Verificar impacto](../verify-impact/SKILL.md) e [capitalizar](../capitalize/SKILL.md) se houver ganho reutilizável | Decisão sobre a solução separada da decisão sobre o aprendizado |
 
+## Como integrar uma investigação quantitativa
+
+Passe a representação entre etapas sem apagar as premissas. Da abstração, preserve o instante da escolha e os sinais disponíveis. Da pesquisa, leve apenas mecanismos cujas premissas foram mapeadas. Do modelo, extraia uma decisão executável, o ponto de troca e uma previsão que possa falhar. Do experimento, traga efeito por população, incerteza, veto e condição de retorno. Se o modelo depende de informação futura, volte à abstração. Se um ganho previsto desaparece com infraestrutura compartilhada, revise o desenho antes de otimizar novamente.
+
 ## Limites e retorno
 
 - Dados ausentes que podem inverter a escolha pedem um teste discriminante. Faça o que estiver ao alcance e deixe a conclusão condicional. Não invente limites de serviço, autorização, medições ou fontes.

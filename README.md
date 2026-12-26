@@ -21,6 +21,17 @@ Depois compare a resposta com o [estudo de exportações](examples/README.md). P
 
 Para disponibilizar as skills em outro projeto, use `python3 tools/setup.py --project /caminho/do/projeto` a partir desta pasta. Mantenha o istack no lugar enquanto os links estiverem em uso. Para desfazer, retire somente os links que apontam para este diretório de skills.
 
+## Investigação quantitativa
+
+O [caso de um executor de CI](examples/ci.md) percorre as quatro especialidades. Ele mostra quando uma escolha ótima perde a validade e como distinguir um ganho previsto de uma melhoria demonstrada.
+
+| Pergunta | Guia aplicado |
+|---|---|
+| Que informação muda a escolha? | [Representação e colisões](skills/abstract-problem/references/representation.md) |
+| Uma solução de outro setor serve aqui? | [Pesquisa com fontes e contraprovas](skills/research-analogues/references/transfer.md) |
+| Qual é a melhor opção viável? | [Modelo e enumerador de janelas](skills/mathematical-modeling/references/formulation.md) |
+| Os dados sustentam a expansão? | [Desenho experimental e limites para registros faltantes](skills/design-experiment/references/protocol.md) |
+
 ## Qual caminho usar?
 
 | Situação | Entrada |
@@ -48,4 +59,4 @@ O comando de checagem não instala nem executa código do pstack. Em uma solicit
 
 ## Estado da validação
 
-As 13 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Na [segunda rodada](evals/round2.md), oito sessões decidiram corretamente entre comprar capacidade e consolidar trabalho repetido. O controle também acertou. Ainda não há evidência de ganho de produtividade em projetos reais, validação de cada especialidade isolada ou execução completa de PRs com pstack.
+As 13 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Na [segunda rodada](evals/round2.md), oito sessões decidiram corretamente entre comprar capacidade e consolidar trabalho repetido. O controle também acertou. Na [avaliação das quatro especialidades](evals/science/results.md), três atenderam a todos os critérios iniciais. A pesquisa teve um resultado parcial e uma nova sessão com um caso de múltiplas reservas. Ainda não há evidência de ganho de produtividade em projetos reais ou execução completa de PRs com pstack.

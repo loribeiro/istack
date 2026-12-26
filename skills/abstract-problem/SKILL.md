@@ -1,16 +1,29 @@
 ---
 name: abstract-problem
-description: "Represente um problema de decisão em termos de estado, observações, ações, custos e restrições. Use para escolher uma família de modelos ou detectar perda de informação na representação."
+description: "Transforme problemas de engenharia em decisões observáveis. Use ao escolher uma representação, distinguir modelos concorrentes ou descobrir por que estados aparentemente iguais exigem ações diferentes."
 ---
 
 # Abstrair para decidir
 
-Comece com o verbo decisório. Descreva a unidade, o horizonte, quem controla cada ação, o que se sabe naquele instante e o objetivo com unidade. Separe estado real, observação parcial e efeito da política sobre a próxima observação.
+Comece pela decisão concreta. Descreva quem escolhe qual ação, sobre qual unidade, em que instante, até quando e com qual consequência. Retire nomes de produtos e soluções propostas até conseguir reconhecer o mesmo problema em outra área. Preserve obrigações, direitos de decisão, identidades, dependências e relógios.
 
-**Colisão.** Encontre dois históricos que produzam o mesmo estado resumido e peçam ações diferentes. Acrescente apenas o sinal que os distingue, ou exponha a incerteza se for inacessível. Exemplo de fila vazia ao fechar o dia tanto com atendimento contínuo quanto com liberação tardia em lote.
+## Separe o que existe do que se sabe
 
-**Excesso.** Remova uma variável e identifique qual previsão, decisão ou obrigação mudou. Se nada mudou, guarde a condição que faria essa variável voltar a importar.
+Reconstrua um episódio na ordem em que os sinais ficaram disponíveis. Para cada dado decisivo, marque origem, instante de observação e confiabilidade. O instante de ocorrência e o de registro podem divergir. Se a ação muda o que será observado depois, explicite esse ciclo.
 
-Escolha a representação mais barata. Espera e recursos sugerem filas, custos acoplados sugerem otimização com restrições, interleavings sugerem transições e invariantes, tempo até um evento com observação incompleta sugere análise de duração. Exija uma previsão que diferencie dois modelos se a escolha alterar a ação.
+- **Estado** reúne fatos que alteram ações viáveis ou consequências, inclusive os invisíveis ao decisor.
+- **Observação** reúne só a informação acessível antes da escolha. Declare quando uma estimativa substitui um limite garantido.
+- **Ação** inclui esperar, adquirir informação e recusar a operação quando forem alternativas reais. Identifique quais efeitos são reversíveis.
+- **Resultado** distingue obrigação rígida, preferência e indicador substituto. Dê unidade e horizonte a cada quantidade.
 
-Retorne um mapa entre termos do domínio e variáveis, condições de validade, uma referência simples e um caso que a representação deixa de explicar. Não introduza uma distribuição por conveniência sem testar a consequência.
+## Procure a menor representação que preserve a escolha
+
+1. **Colisão.** Construa duas histórias que o resumo atual torna idênticas. Fixe objetivo e restrições e procure uma ação admissível em uma e proibida ou dominada na outra. Mostre o cálculo ou trace curto. Se a resposta precisa ser a mesma, essa dupla não demonstra perda de informação.
+2. **Reparo.** Acrescente o menor sinal observável que separa as histórias. Se ele só aparecer depois, indique quais estados continuam possíveis e qual ação protege todos eles. Quando nenhuma servir, nomeie a medida ou mudança de contrato necessária.
+3. **Excesso.** Retire uma variável de cada vez e reconstrua as ações viáveis e sua ordenação. Preserve o que muda um veto ainda que a decisão média permaneça igual. Registre quando reintroduzir o detalhe.
+
+Consulte o [guia de representação](references/representation.md) para estados ocultos, dependência da política e escolha entre famílias. Não converta falta de evidência em uma distribuição conveniente.
+
+## Entrega e retorno
+
+Entregue a regra em linguagem do domínio, um par de histórias que a testa e o sinal que poderia invalidá-la. Em pesquisa ou modelagem subsequente, transfira decisão, informação disponível, objetivo, vetos, dinâmica e fronteira de validade. Se duas famílias sugerem ações opostas, proponha a observação mais barata que as separa. Se falta a definição de sucesso, volte ao diagnóstico antes de escolher a matemática.
