@@ -1,0 +1,34 @@
+# Arquitetura e decisões de integração
+
+**Decisão de 26 de dezembro de 2026.** Manter um repositório independente com integração por instruções e revisão fixada. O framework é conteúdo para agentes com utilitários locais. A escolha das rotas é interpretada pelo agente, sem um serviço de execução ou motor determinístico.
+
+## Limites entre os projetos
+
+O [checkout analisado](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7) contém 60 arquivos de skills, incluindo 24 princípios, e 22 playbooks em poteto-mode. A contagem vem da árvore Git da revisão fixada. A leitura de uma skill externa não concede permissão para efeitos adicionais.
+
+| Origem no pstack | Dependências e efeito | Decisão do istack |
+|---|---|---|
+| poteto-mode | Classifica por tarefa e direciona para playbooks. Alguns terminam em abertura de PR. | Preservar o escopo do pedido. Rodar uma análise em modo de leitura quando esse for o objetivo. |
+| investigation, why e reframe | Código, histórico e termos de outras áreas | Distinguir intenção histórica, mecanismo medido e analogia sugerida. |
+| feature, architect e arena | Desenho, alternativas e implementação delegada | Fixar contrato e titular da integração antes de distribuir trabalho. |
+| perf-issue, hillclimb e benchmark-checklist | Medição repetida, retenção ou reversão de tentativas | Validar unidade, coorte e limites de dano antes de otimizar. |
+| eval | Comparação cega de variantes de prompts | Reutilizar controles conforme disponibilidade. O piloto desta versão tem revisão manual aberta. |
+| create-formal-verification-skill, statechart e maintain-formal-verification-skill | Propriedade ligada à implementação, contraexemplos e manutenção | Definir semântica e progresso antes de escolher a ferramenta e conferir correspondência depois. |
+| swarm, interrogate e autopilot-full | Distribuição, revisão e possível merge | Separar autorização, versão, capacidade de revisão e conclusão do efeito. |
+| reflect, correct e show-me-your-work | Aprendizados da sessão e evidência | Separar a decisão de adoção da demonstração de transferência e do custo de manutenção. |
+
+## Decisões de projeto
+
+1. **Rigor proporcional.** Uma edição local com teste claro não precisa de pesquisa. Uma escolha com efeitos compartilhados deve ter dono, critério de recuo e observação do efeito. A falta de um modelo formal não impede a correção de um erro trivial.
+2. **Um único registro.** A [ficha](../skills/impact-mode/references/decision.md) liga perda, mecanismo, propriedade, experimento e efeito. Cada skill pode devolver somente o trecho que mudou a escolha.
+3. **Integração opcional.** O [adaptador](../skills/impact-mode/references/pstack.md) busca o checkout vizinho ou um caminho fornecido. O script verifica o HEAD e alterações visíveis ao Git em skills e agents. Isso detecta divergência acidental e não constitui isolamento nem autenticação do fornecedor. Use uma origem de confiança.
+4. **Portabilidade.** Links relativos mantêm as especialidades juntas. O pstack pode depender de ferramentas do host, modelos, credenciais e recursos de outros plugins. Não instalar essas dependências implicitamente. Na ausência de suporte, registrar a limitação e seguir com o trabalho local permitido.
+5. **Sem fork inicial.** Avaliar um fork apenas se a integração exigir mudanças internas impossíveis de acomodar no adaptador. Manter a licença e a autoria do projeto original em qualquer redistribuição futura. Nenhuma cópia do pstack é distribuída aqui.
+
+## Atualização controlada
+
+Compare o checkout novo em uma pasta separada com a revisão de [version.lock](../integrations/pstack/version.lock). Revise mudanças em autonomia, roteamento, efeitos externos, modelos e caminhos de arquivos. Atualize o adaptador e o pin no mesmo commit depois de rodar a suíte e repetir os cenários com a nova revisão. Mantenha a anterior disponível para recuo.
+
+## Evidência e lacunas
+
+Os [testes locais](../tests/test_project.py) exercitam limites do simulador e do instalador. O [protocolo de avaliação](../evals/protocol.md) mede decisões observáveis. Faltam ensaios de transferência entre pessoas, estabilidade entre modelos, revisão cega com repetições e um caso autorizado de entrega ponta a ponta. Não extrapole os resultados sintéticos para serviços reais.

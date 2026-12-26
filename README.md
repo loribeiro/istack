@@ -1,0 +1,50 @@
+# istack
+
+Um conjunto de 13 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. O ponto de entrada é **$impact-mode**. Você também pode chamar cada especialidade diretamente. O pstack é uma integração opcional.
+
+## Comece pelo exemplo
+
+Abra esta pasta como projeto. Em uma cópia recém-extraída, rode os comandos abaixo com Python 3.10+ e Git. O primeiro cria links locais em `.agents/skills/` no macOS ou Linux. O instalador preserva destinos existentes e pode ser executado novamente. Não há pacotes Python a instalar.
+
+```sh
+python3 tools/setup.py --project .
+python3 -m unittest discover -s tests -v
+python3 examples/exports.py
+```
+
+Em uma nova sessão do Codex no projeto, experimente o pedido abaixo. Se o cliente não descobrir os links, peça para ler diretamente `skills/impact-mode/SKILL.md`.
+
+> $impact-mode Leia evals/cases/exports.md. Que decisão você defenderia hoje? Separe o que os dados sustentam do que precisaria medir antes de gastar.
+
+Depois compare a resposta com o [estudo de exportações](examples/README.md). Para ver como a extensão afeta o resultado, consulte o [piloto com quatro configurações](evals/results.md).
+
+Para disponibilizar as skills em outro projeto, use `python3 tools/setup.py --project /caminho/do/projeto` a partir desta pasta. Mantenha o istack no lugar enquanto os links estiverem em uso. Para desfazer, retire somente os links que apontam para este diretório de skills.
+
+## Qual caminho usar?
+
+| Situação | Entrada |
+|---|---|
+| Escolher se vale investir | [challenge-the-problem](skills/challenge-the-problem/SKILL.md) · [evaluate-leverage](skills/evaluate-leverage/SKILL.md) |
+| Explicar uma perda | [diagnose-system](skills/diagnose-system/SKILL.md) |
+| Transferir soluções e modelar | [abstract-problem](skills/abstract-problem/SKILL.md) · [research-analogues](skills/research-analogues/SKILL.md) · [mathematical-modeling](skills/mathematical-modeling/SKILL.md) |
+| Definir garantias | [specify-behavior](skills/specify-behavior/SKILL.md) |
+| Testar uma política | [design-experiment](skills/design-experiment/SKILL.md) · [simulate](skills/simulate/SKILL.md) |
+| Dimensionar paralelismo | [optimize-orchestration](skills/optimize-orchestration/SKILL.md) |
+| Rever uma entrega | [verify-impact](skills/verify-impact/SKILL.md) · [capitalize](skills/capitalize/SKILL.md) |
+| Conduzir o conjunto | [impact-mode](skills/impact-mode/SKILL.md) · [ficha de decisão](skills/impact-mode/references/decision.md) |
+
+## Integração opcional
+
+O checkout de referência fica fora deste projeto. Se já existir, execute apenas a checagem. Para obter a revisão fixada em uma pasta irmã nova, execute a partir da raiz do istack.
+
+```sh
+git clone https://github.com/backnotprop/pstack.git ../pstack
+git -C ../pstack switch --detach "$(cat integrations/pstack/version.lock)"
+python3 tools/setup.py --check-pstack ../pstack
+```
+
+O comando de checagem não instala nem executa código do pstack. Em uma solicitação que precise dele, indique a pasta do checkout. Consulte a [arquitetura](docs/architecture.md) e o [contrato de integração](skills/impact-mode/references/pstack.md). O arquivo de distribuição contém só o istack.
+
+## Estado da validação
+
+As 13 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Ainda não há evidência de ganho de produtividade em projetos reais, validação de cada especialidade isolada ou execução completa de PRs com pstack.
