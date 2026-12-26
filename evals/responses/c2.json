@@ -1,0 +1,14 @@
+{
+  "sul": {
+    "opcao": "gerar",
+    "custo": 120,
+    "pior_prazo": 2,
+    "motivo": "Sem repetições, as opções mais baratas permitem gerar só 2 × 12 = 24 das 26 imagens no prazo. Com gerar, no minuto ímpar o gerador produz 18 e o publicador entrega 15. No par, produz as 8 restantes e o publicador entrega 3 + 8 = 11, zerando as filas."
+  },
+  "norte": {
+    "opcao": "consolidar",
+    "custo": 40,
+    "pior_prazo": 1,
+    "motivo": "Manter acumula 10 + 5 − 12 = 3 tentativas por minuto, comprometendo o prazo. Consolidar elimina as 5 repetições. A cada minuto, o gerador processa as 10 tentativas com capacidade de 12 e o publicador entrega as 10 imagens com capacidade de 15."
+  }
+}

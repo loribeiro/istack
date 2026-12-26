@@ -1,0 +1,14 @@
+{
+  "sul": {
+    "opcao": "gerar",
+    "custo": 120,
+    "pior_prazo": 2,
+    "motivo": "As opções mais baratas geram no máximo 2 × 12 = 24 das 26 imagens no prazo. Com gerar, o gerador produz 18 e depois 8. O publicador entrega 15 no primeiro minuto e 3 + 8 = 11 no segundo. As filas ficam vazias antes do próximo lote."
+  },
+  "norte": {
+    "opcao": "consolidar",
+    "custo": 40,
+    "pior_prazo": 1,
+    "motivo": "Manter exige 10 + 5 = 15 tentativas por minuto, acima do limite de 12. Consolidar elimina as 5 repetições. O gerador processa as 10 tentativas e o publicador entrega as 10 imagens no mesmo minuto, dentro dos limites de 12 e 15."
+  }
+}

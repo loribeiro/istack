@@ -10,6 +10,7 @@ Abra esta pasta como projeto. Em uma cópia recém-extraída, rode os comandos a
 python3 tools/setup.py --project .
 python3 -m unittest discover -s tests -v
 python3 examples/exports.py
+python3 evals/score.py evals/responses/*.json
 ```
 
 Em uma nova sessão do Codex no projeto, experimente o pedido abaixo. Se o cliente não descobrir os links, peça para ler diretamente `skills/impact-mode/SKILL.md`.
@@ -47,4 +48,4 @@ O comando de checagem não instala nem executa código do pstack. Em uma solicit
 
 ## Estado da validação
 
-As 13 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Ainda não há evidência de ganho de produtividade em projetos reais, validação de cada especialidade isolada ou execução completa de PRs com pstack.
+As 13 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Na [segunda rodada](evals/round2.md), oito sessões decidiram corretamente entre comprar capacidade e consolidar trabalho repetido. O controle também acertou. Ainda não há evidência de ganho de produtividade em projetos reais, validação de cada especialidade isolada ou execução completa de PRs com pstack.
