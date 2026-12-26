@@ -1,0 +1,16 @@
+{
+  "name": "istack",
+  "owner": {
+    "name": "loribeiro"
+  },
+  "metadata": {
+    "description": "Plugins do Impact Stack para decisões de engenharia e validação de resultados."
+  },
+  "plugins": [
+    {
+      "name": "istack",
+      "source": "./",
+      "description": "Impact Stack para engenharia de software. Comece com /istack:impact-mode."
+    }
+  ]
+}

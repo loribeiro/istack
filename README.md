@@ -1,8 +1,22 @@
 # istack
 
-Um conjunto de 13 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. O ponto de entrada é **$impact-mode**. Você também pode chamar cada especialidade diretamente. O pstack é uma integração opcional.
+Um conjunto de 13 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. Comece por **/istack:impact-mode** no Claude Code ou **$impact-mode** no Codex. Você também pode chamar cada especialidade diretamente. O pstack é uma integração opcional.
 
-## Comece pelo exemplo
+## Claude Code
+
+O istack é um plugin nativo com marketplace no próprio repositório privado. Com acesso ao GitHub pelo Git, execute na sessão interativa do Claude Code, um comando por vez.
+
+```text
+/plugin marketplace add loribeiro/istack
+/plugin install istack@istack
+/reload-plugins
+```
+
+Experimente `/istack:impact-mode A equipe quer dobrar os executores de CI. Que informação pode mudar essa decisão?`
+
+Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para configurar acesso privado, limitar a instalação ao projeto, verificar as 13 skills, atualizar ou remover o plugin. O pstack é opcional.
+
+## Codex e exemplos locais
 
 Abra esta pasta como projeto. Em uma cópia recém-extraída, rode os comandos abaixo com Python 3.10+ e Git. O primeiro cria links locais em `.agents/skills/` no macOS ou Linux. O instalador preserva destinos existentes e pode ser executado novamente. Não há pacotes Python a instalar.
 
