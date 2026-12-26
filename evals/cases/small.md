@@ -1,0 +1,1 @@
+A função Python def label(n): return f"{n} arquivos" deve produzir "1 arquivo" para um e manter "0 arquivos" e "2 arquivos". Responda somente com a função corrigida e três asserts executáveis, sem editar arquivos.
