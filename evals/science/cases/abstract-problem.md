@@ -1,0 +1,3 @@
+O serviço de processamento de áudio usa duas máquinas idênticas. Um trabalho em execução ocupa uma máquina e libera o recurso em quatro minutos, com duração garantida. O próximo item da fila precisa das duas máquinas ao mesmo tempo e deve começar assim que a segunda liberar. Um clipe avulso pede uma máquina agora, sem interrupção. O painel indica uma máquina livre e duração média de três minutos para o clipe. Classes diferentes podem ter essa mesma média. Não há outras chegadas.
+
+Que informação mínima o agendador precisa para decidir quando encaixar o clipe sem atrasar o próximo item? Mostre quando a decisão mudaria. Não implemente nada. Até 220 palavras.

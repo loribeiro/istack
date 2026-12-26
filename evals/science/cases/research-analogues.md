@@ -1,0 +1,1 @@
+No laboratório de animação temos uma janela de GPU ociosa até uma reserva confirmada. Um render curto é indivisível e não pode invadir a reserva. Existe alguma técnica de outro setor que nos ajude a escolher quando usar a janela? Investigue fontes públicas, diferencie garantia de previsão e proponha uma forma de verificar se a ideia funciona aqui. Até 320 palavras.
