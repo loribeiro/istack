@@ -62,7 +62,7 @@ Que decisão esses resultados sustentam? Indique o que continua em aberto.
 **Ajuda** — Use diagnose-system para investigar a causa.
 
 ```text
-$diagnose-system Quero identificar a causa do aumento da espera no CI. Apenas análise.
+$diagnose-system Quero identificar a causa do aumento da espera no CI. Apenas análise. Mostre o que sustenta a explicação ou por que os dados são insuficientes.
 ```
 
 ## Método escolhido pela pessoa
@@ -72,5 +72,33 @@ $diagnose-system Quero identificar a causa do aumento da espera no CI. Apenas an
 **Ajuda** — Use simulate para respeitar a comparação solicitada.
 
 ```text
-/istack:simulate Compare as duas políticas por simulação. Use a mesma carga nas duas. Não faça deploy.
+/istack:simulate Compare as duas políticas por simulação. Use a mesma carga nas duas. Não faça deploy. Mostre os resultados comparáveis e as limitações.
+```
+
+## Grill-me com correção
+
+**Pessoa** — `/istack:help grill-me Quero aumentar a capacidade do CI.`
+
+**Ajuda** — A ampliação já foi decidida ou você quer avaliar se ela vale a pena?
+
+**Pessoa** — Quero avaliar. O p95 da fila subiu. Não altere nada.
+
+**Ajuda** — Se a fila diminuir e o tempo até o resultado continuar igual, isso já seria sucesso?
+
+**Pessoa** — Sim, quero menos espera na fila.
+
+**Ajuda** — Vamos avaliar se ampliar capacidade reduz o p95 da fila, só em análise. É isso que você quer?
+
+**Pessoa** — Na verdade, quero reduzir o p95 até o primeiro teste falhar.
+
+**Ajuda** — Então a decisão é se ampliar capacidade antecipa a primeira falha no p95, sem alterar o CI. É isso que você quer?
+
+**Pessoa** — Sim.
+
+**Ajuda** — Use impact-mode para avaliar o ganho esperado.
+
+```text
+/istack:impact-mode
+Pedido original — Quero aumentar a capacidade do CI.
+Acordo confirmado — Avaliar se ampliar capacidade reduziria o p95 até a primeira falha. Só análise, sem alterações. O p95 da fila subiu. Mostre o que os tempos das etapas sustentam e indique se faltam dados para recomendar a ampliação.
 ```

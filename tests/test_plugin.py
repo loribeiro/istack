@@ -65,7 +65,7 @@ class ClaudePlugin(unittest.TestCase):
         entry = folder / "SKILL.md"
         links = re.findall(r"\]\((references/[^)]+)\)", entry.read_text())
         expected = {f"references/{name}.md" for name in
-                    ("grill", "sharpen", "routing", "prompt", "examples")}
+                    ("grill", "handoff", "sharpen", "routing", "prompt", "examples")}
         self.assertEqual(set(links), expected)
         self.assertEqual({folder / link for link in links}, set(folder.rglob("references/*.md")))
 
@@ -104,7 +104,7 @@ class ClaudePlugin(unittest.TestCase):
         examples = (ROOT / "skills/help/references/examples.md").read_text()
         # Only short, non-sensitive cases here. Real secrets must be omitted.
         requests = re.findall(
-            r"`(?:/istack:help|\$help) (?:quick |deep )?([^`]+)`", examples
+            r"`(?:/istack:help|\$help) (?:quick |deep |grill-me )?([^`]+)`", examples
         )
         blocks = re.findall(r"```text\n(.*?)\n```", examples, re.S)
         self.assertTrue(requests)

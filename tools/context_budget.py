@@ -50,7 +50,7 @@ def measure(files, count, *, legacy_help=False):
 
     sizes["catalog"] = count("\n".join(index))
     # In 0.7 the three references below were mandatory even for straightforward requests.
-    quick = sizes["help"]
+    quick = sizes["help"] + sizes.get("help/references/handoff.md", 0)
     if legacy_help:
         quick += sum(sizes[f"help/references/{ref}.md"] for ref in ("prompt", "sharpen", "routing"))
     sizes["help.quick"] = quick

@@ -5,7 +5,7 @@ description: "Conduza uma decisão de engenharia até verificar impacto."
 
 # Impact Stack
 
-Parta da decisão, pedido original e esclarecimentos. Preserve técnicas exigidas, unidades, limites e correções posteriores. Descarte obrigações introduzidas pelo refinamento sem respaldo. Pergunte só diante de contradição material insolúvel. Respeite o modo solicitado. Análise não autoriza alterações, experimentos, publicação ou deploy.
+Parta da decisão, pedido original e esclarecimentos. Preserve técnicas exigidas, unidades, limites e correções posteriores. Descarte obrigações introduzidas pelo refinamento sem respaldo. Antes de investigar, confira motivação, entrega, sucesso, limites e decisões firmes. Reaproveite o consenso do help. Em caso de ambiguidade decisiva ou pedido inicial `grill-me` ou `deep`, siga a [entrevista](../help/references/grill.md) e espere as respostas. Em `quick`, preserve lacunas sem entrevistar. “Gere agora” ou “gere o prompt agora” pede apenas o briefing. Não execute sem escopo suficiente. Respeite o modo solicitado. Análise não autoriza alterações, experimentos, publicação ou deploy.
 
 ## Escolha a menor rota
 
@@ -22,6 +22,6 @@ Consulte apenas os guias que resolvem a incerteza atual, sem invocar comandos ma
 
 ## Contexto e retorno
 
-Filtre dados na origem e use scripts para agregações. Evite reler arquivos inalterados. Delegue só com autorização e ganho que justifique o custo total. Passe caminhos e limites, peça síntese com evidência verificável e confira a fonte. Para retomar trabalho longo use a [ficha](references/decision.md).
+Filtre dados na origem e use scripts para agregações. Evite reler arquivos inalterados. Delegue só com autorização e ganho que justifique o custo total. Use a [passagem](../help/references/handoff.md) antes de delegar ou entregar um briefing. Confira a evidência na fonte. Para retomar trabalho longo use a [ficha](references/decision.md).
 
 Conserve premissas, sinais disponíveis na decisão, previsão, incerteza e limites de dano entre etapas. Falha de contrato volta à especificação. Previsão refutada volta ao diagnóstico. Pare quando nova informação não mudar a escolha. Responda com decisão, evidência, risco residual e menor verificação que poderia inverter o resultado. Não invente dados nem autorização.

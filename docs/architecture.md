@@ -65,3 +65,9 @@ Os [testes locais](../tests/test_project.py) exercitam limites do simulador e do
 ## Revisão periódica
 
 Toda segunda-feira, o [workflow de atualização](../.github/workflows/pstack.yml) compara a revisão com o espelho e, se houver diferença compatível, prepara um patch após os testes estáticos. Ele tem acesso de leitura. Revise o artefato pstack-review antes de aplicar com git apply. Incremente as versões do istack e da distribuição, regenere a cópia em uma árvore limpa e execute os testes de integração antes do merge. Mudanças incompatíveis exigem revisão da política.
+
+## Alinhamento e passagem de tarefa na versão 0.10.0
+
+O help e o impact-mode compartilham a [entrevista](../skills/help/references/grill.md). O modo grill-me reserva uma rodada para confirmar a síntese antes de prosseguir. Um pedido claro no modo adaptativo dispensa essa rodada. O acordo é local ao caso. Para outra sessão, inclua a síntese no bloco. Em caso de mudança de intenção, atualize o ponto afetado.
+
+A [passagem](../skills/help/references/handoff.md) adapta o [guia do pstack](../vendor/pstack/skills/poteto-help/references/prompting.md). O help aplica o guia ao comando sugerido. O impact-mode e o adaptador o aplicam aos argumentos da delegação. A revisão é uma instrução ao modelo. Os testes de exemplos detectam regressões específicas, sem garantir a resposta de cada execução.

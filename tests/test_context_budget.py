@@ -26,13 +26,13 @@ class ContextBudget(unittest.TestCase):
         self.assertEqual(new["impact-mode"], self.sizes["impact-mode"])
 
     def test_interview_is_optional_for_quick(self):
-        self.assertEqual(self.sizes["help.quick"], self.sizes["help"])
-        self.assertEqual(self.sizes["help.adaptive"], self.sizes["help"] +
+        self.assertEqual(self.sizes["help.quick"], self.sizes["help"] + self.sizes["help/references/handoff.md"])
+        self.assertEqual(self.sizes["help.adaptive"], self.sizes["help.quick"] +
                          self.sizes["help/references/grill.md"])
-        legacy = measure(self.files, len, legacy_help=True)
+        legacy = measure({k: v for k, v in self.files.items() if not k.endswith("/handoff.md")}, len, legacy_help=True)
         extras = sum(self.sizes[f"help/references/{r}.md"]
                      for r in ("prompt", "sharpen", "routing"))
-        self.assertEqual(legacy["help.quick"], self.sizes["help.quick"] + extras)
+        self.assertEqual(legacy["help.quick"], self.sizes["help"] + extras)
 
     def test_reject_over_budget_only_in_current_tree(self):
         for key in ("catalog", "help.quick", "impact-mode", "simulate",

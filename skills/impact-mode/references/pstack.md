@@ -17,7 +17,7 @@ Escolha a menor rota que resolva a incerteza atual. No Claude Code, use a ferram
 
 ## Escopo e retorno
 
-Transfira objetivo, critério verificável, evidência esperada, versão, fatos conhecidos e limites explícitos. Preserve métodos exigidos. Deixe o poteto-mode escolher o playbook. Evite recursão, repetição de trabalho e outra delegação sem necessidade. Iniciar uma skill não autoriza instalar ferramentas, criar agentes, editar, publicar, abrir PR, fazer merge ou deploy. Respeite o escopo original em cada etapa. Em análise somente, dispense rotas que exigem mudanças. Não transforme propostas em ações.
+Antes de cada chamada, aplique a [passagem](../../help/references/handoff.md) aos argumentos enviados. Reutilize o acordo inicial. Se faltar uma decisão indispensável, retome a [entrevista](../../help/references/grill.md) antes de agir, respeitando o modo escolhido. Deixe o poteto-mode escolher o playbook. Evite recursão, repetição de trabalho e outra delegação sem necessidade. Iniciar uma skill não autoriza instalar ferramentas, criar agentes, editar, publicar, abrir PR, fazer merge ou deploy. Respeite o escopo original em cada etapa. Em análise somente, dispense rotas que exigem mudanças. Não transforme propostas em ações.
 
 Confira a saída real e registre alterações, comandos, resultados, limites e lacunas. Se a versão mudar, reavalie a cobertura. Um teste aprovado demonstra comportamento no cenário testado. Para avaliar efeito em produção, retome o guia de verify-impact quando houver medições. Se a hipótese falhar, volte ao diagnóstico.
 

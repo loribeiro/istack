@@ -65,3 +65,7 @@ python3 tools/check_claude.py --context
 ```
 
 O teste mantém o pstack ligado, mede o catálogo com o istack desligado e ligado e confere os dois nomes automáticos. O comando local usa um endpoint inativo e não depende de uma conta do Claude. Se outra versão do cliente mudar o formato ou arredondar os números, confira manualmente a linha Skills de `/context`.
+
+## Entrevista e passagem na versão 0.10.0
+
+O catálogo inicial permaneceu igual. No caminho simples, o help lê 293 tokens de entrada e 137 do guia compartilhado, totalizando 430 em quick. Com entrevista, são 896 tokens de instruções. O impact-mode começa com 705 e lê os guias necessários conforme o caso. O custo de cada turno da conversa e o de ferramentas ficam fora dessas estimativas estáticas. Compare com a versão anterior usando `python3 tools/context_budget.py --base f320863`.

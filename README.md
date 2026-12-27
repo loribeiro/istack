@@ -32,11 +32,14 @@ Descreva a situação com suas palavras. O help preserva o pedido original e sep
 |---|---|---|
 | Adaptativo | `/istack:help A fila de CI dobrou. Por onde começo?` | Pergunta o que dobrou se isso mudar a análise. |
 | Rápido | `/istack:help quick A fila de CI dobrou.` | Entrega o prompt imediatamente e conserva a dúvida sobre o indicador. |
+| Consenso | `/istack:help grill-me Quero ampliar o CI.` | Uma pergunta por vez e confirmação da intenção antes de gerar o comando. |
 | Aprofundado | `/istack:help deep Vale trocar o cache?` | Esclarece em rodadas o objetivo, os limites e o que seria aceitável. |
 
 “Vale comprar mais executores?” leva ao `/istack:impact-mode`, que pode concluir que o investimento é desnecessário. “Quero identificar a causa da espera” leva ao `/istack:diagnose-system`.
 
 Antes de perguntar, o help verifica [cinco pontos de intenção](skills/help/references/grill.md). Se a resposta depender de você e mudar o trabalho, ele pergunta. Dúvidas técnicas ficam para a investigação.
+
+Para alinhar a intenção e seguir direto para o trabalho autorizado, use `/istack:impact-mode grill-me Quero ampliar o CI.` O impact-mode reaproveita o acordo feito pelo help. A [passagem de tarefa](skills/help/references/handoff.md) preserva o objetivo, o aceite, a evidência, o contexto conhecido e os limites.
 
 Para conhecer o catálogo, use `/istack:help Liste as skills`. No Codex, substitua `/istack:help` por `$help`. Veja [exemplos de conversa](skills/help/references/examples.md).
 

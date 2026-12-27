@@ -1,20 +1,21 @@
-# Entrevista orientada pela decisão
+# Grill-me de intenção
 
-Reaproveite respostas e material já fornecido. Se necessário, consulte apenas o trecho indicado e autorizado, em leitura. Deixe coleta de dados e investigação para a execução.
+Antes de refinar, rotear ou executar, confira o pedido, o histórico deste caso e as referências já fornecidas. Em leitura autorizada, responda pelo material o que puder. Deixe investigação técnica para depois do alinhamento.
 
-Confira internamente o que está respondido, em aberto, contraditório ou irrelevante.
+1. Qual observação motivou o pedido? O que é hipótese?
+2. Que decisão ou entrega a pessoa espera agora?
+3. Para quem importa e como reconhecer sucesso?
+4. Que limites, riscos e permissões valem?
+5. O que já está decidido? O que pode mudar?
 
-1. O que motivou o pedido? Separe o relato da explicação.
-2. Que decisão ou entrega a pessoa espera?
-3. Para quem o resultado importa e como reconhecer sucesso? Aceite critérios qualitativos.
-4. Quais limites e proteções valem? O silêncio não amplia permissões.
-5. O que já foi decidido e o que ainda é hipótese?
+Não recite a lista. Compare respostas possíveis e comece pela bifurcação que mais mudaria o trabalho. Se a pessoa trouxer uma solução, descubra se ela é obrigatória ou apenas uma ideia. Questione premissas relevantes com um contraexemplo curto. Explique o efeito da escolha quando ajudar, sem sugerir causas.
 
-Compare duas respostas possíveis. Pergunte só se a diferença mudar o objetivo, o significado do relato, os limites ou o aceite e depender da pessoa. Dúvidas sobre como investigar ficam para a execução. Não exiba o questionário.
+- Adaptativo: pergunte só sobre lacunas decisivas que dependam da pessoa. Uma pergunta por vez. Sem lacunas, prossiga.
+- deep: agrupe até três perguntas independentes. Resolva primeiro a que condiciona as demais.
+- grill-me: uma pergunta por vez. Explore até haver entendimento comum, mesmo se a primeira mensagem parecer completa.
 
-- No modo adaptativo, faça a pergunta de maior consequência e espere.
-- No modo deep, numere até três perguntas independentes, espere e reformule a próxima rodada a partir das respostas.
+Espere cada resposta. Reformule a próxima pergunta à luz dela. Não repita respostas, aceite “não sei” e marque a lacuna. Correções posteriores prevalecem. Não trate uma sugestão sua como decisão.
 
-Prefira perguntas neutras como “O que dobrou?”. Se oferecer opções, aceite outra resposta ou “não sei”. Esclareça contradições relevantes. Não reabra decisões explícitas.
+Ao fim de uma entrevista, resuma em uma frase a entrega, o sinal de sucesso e os limites conhecidos. Em grill-me ou se restar uma escolha material entre interpretações, pergunte “É isso que você quer?” e espere antes de rotear, delegar ou executar. Se houver correção, revise só o ponto afetado e confirme a nova síntese. Nos demais casos, incorpore a síntese à entrega sem exigir outro turno.
 
-A cada turno atualize só o que mudou. Correções posteriores prevalecem. Registre lacunas sem insistir. Encerre assim que houver contexto suficiente ou a pessoa pedir o prompt. Não exija confirmação adicional.
+“Gere agora” ou “gere o prompt agora” encerra a entrevista e pede apenas o briefing. Sem consenso ou permissão suficiente, preserve as dúvidas e restrinja o escopo. Consenso não concede novas permissões. Reutilize o acordo no mesmo caso. Só reabra se surgir conflito relevante ou mudar o objetivo.

@@ -1,10 +1,10 @@
 # istack no Claude Code
 
-O marketplace do istack 0.9.0 instala dois plugins do mesmo repositório. O pstack é uma [distribuição adaptada](../vendor/pstack/ORIGIN.md) do upstream 0.15.51. Mantenha ambos habilitados no mesmo escopo.
+O marketplace do istack 0.10.0 instala dois plugins do mesmo repositório. O pstack é uma [distribuição adaptada](../vendor/pstack/ORIGIN.md) do upstream 0.15.51. Mantenha ambos habilitados no mesmo escopo.
 
 | Plugin | Conteúdo verificado no Claude Code 2.1.153 |
 |---|---|
-| `istack@istack` 0.9.0 | 14 skills com o prefixo `/istack:` |
+| `istack@istack` 0.10.0 | 14 skills com o prefixo `/istack:` |
 | `pstack@istack` 0.15.52-istack.1 | 60 skills com o prefixo `/pstack:` e dois agentes |
 
 Nenhum dos dois declara hooks ou servidores MCP nesta revisão. A dependência usa o espelho citado acima. Se já instalou outra distribuição do pstack, verifique possíveis duplicações do prefixo `/pstack:` em `/plugin`.
@@ -74,20 +74,23 @@ Abra `/istack:help` sem argumentos para ver como começar. Você também pode pe
 
 ### Refine um problema com o help
 
-Na versão 0.8.0, a ajuda combina entrevista, refinamento e seleção de um comando. O catálogo e as comparações continuam disponíveis diretamente. O bloco para copiar conserva o pedido original e distingue as respostas da entrevista. Trechos sensíveis são omitidos. A ajuda termina antes da execução.
+Na versão 0.10.0, a ajuda combina entrevista, refinamento e seleção de um comando. O catálogo e as comparações continuam disponíveis diretamente. O bloco para copiar conserva o pedido original e distingue as respostas da entrevista. Trechos sensíveis são omitidos. A ajuda termina antes da execução.
 
 - **Adaptativo** é o padrão. Se uma resposta puder mudar a abordagem, o help pergunta uma coisa por vez. Um pedido suficientemente claro já recebe o comando.
+- **Grill-me** explora uma decisão por vez e espera você confirmar a síntese. Se corrigir algo, ele atualiza a síntese antes de seguir. Em pedidos completos pode ir direto à confirmação.
 - **Quick** pula a entrevista. As dúvidas relevantes permanecem explícitas no prompt.
 - **Deep** agrupa até três questões independentes por rodada. Suas respostas determinam quais decisões ainda precisam ser exploradas.
 
 Nos modos adaptativo e deep, antes de entrevistar, o help confere [cinco perguntas de intenção](../skills/help/references/grill.md). Ele verifica motivação, entrega esperada, efeito desejado, limites e decisões já tomadas. Uma lacuna só vira pergunta quando a resposta depende da pessoa e muda o trabalho. “O que dobrou?” pode esclarecer o relato. “Qual era a ocupação dos executores?” pode ficar para a investigação.
 
-Coloque `quick` ou `deep` logo depois de `/istack:help`. Responda na mesma conversa. Diga “não sei” para deixar uma informação como lacuna ou “gere o prompt agora” para encerrar a entrevista.
+Coloque `quick`, `deep` ou `grill-me` logo depois de `/istack:help` ou `/istack:impact-mode`. O primeiro prepara o comando. O segundo continua o trabalho autorizado após o alinhamento. Um acordo já confirmado segue no briefing sem nova entrevista. Responda na mesma conversa. Diga “não sei” para deixar uma informação como lacuna ou “gere o prompt agora” para encerrar a entrevista.
 
 ```text
 /istack:help A fila de CI dobrou e não sei por onde começar.
 /istack:help quick A fila de CI dobrou e não sei por onde começar.
 /istack:help deep Estamos pensando em substituir o cache. Como decidir?
+/istack:help grill-me Quero aumentar a capacidade do CI.
+/istack:impact-mode grill-me Quero revisar o desenho das reservas. Apenas análise.
 ```
 
 No primeiro exemplo, o help pode perguntar o que dobrou. Se a resposta for “o p95 da espera, quero decidir se vale agir e só autorizo análise”, o resultado pode ser o seguinte.
@@ -180,3 +183,19 @@ python3 tools/check_claude.py --context
 O segundo comando prepara um diretório temporário com os caminhos rastreados pelo Git, valida os dois manifestos em modo estrito, instala apenas pelo comando do istack, confere a cópia incorporada, as regras de invocação, o inventário e os recursos e remove a instalação. Não faz chamadas a modelos. Use `git add` nos novos arquivos antes de validar. A versão fica em [plugin.json](../.claude-plugin/plugin.json). Incremente-a a cada versão distribuída para atualizar o cache dos clientes. O [marketplace](../.claude-plugin/marketplace.json) aponta para a raiz e usa a versão do plugin.
 
 Documentação oficial do Claude Code sobre [instalação](https://code.claude.com/docs/en/plugins/install), [catálogos](https://code.claude.com/docs/en/plugins/create-marketplace), [dependências](https://code.claude.com/docs/en/plugins/dependencies) e [manifestos](https://code.claude.com/docs/en/plugins/manifest-reference).
+
+## Exemplos de passagem de tarefa
+
+O help pode sugerir um comando direto quando a pessoa pediu a revisão de uma medição. Neste exemplo o cenário é sintético.
+
+<!-- handoff-benchmark-checklist -->
+```text
+/pstack:benchmark-checklist Revise se os ensaios A e B permitem comparar latência. Ambos simulam duas reservas concorrentes para a última unidade, com uma confirmação por rodada. A usou cache quente e B usou cache frio. Mostre quais diferenças invalidam a comparação e se há base para declarar ganho. Apenas análise. Não faça deploy.
+```
+
+Quando o usuário autoriza a implementação, o impact-mode pode enviar à ferramenta Skill o texto após o comando abaixo. Uma hipótese sobre a causa permanece fora das instruções técnicas.
+
+<!-- handoff-poteto-mode -->
+```text
+/pstack:poteto-mode Corrija a confirmação duplicada. No teste local, duas reservas simultâneas para a última unidade foram aceitas. O caso deve terminar com exatamente uma confirmação e saldo zero. Mostre o teste falhando antes e passando depois, com o saldo observado. Preserve a API pública. Não faça deploy.
+```
