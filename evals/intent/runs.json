@@ -1,0 +1,83 @@
+[
+  {
+    "session": 1,
+    "variant": "A",
+    "case": "fila",
+    "command": "/istack:impact-mode A fila de CI dobrou. Vale comprar mais executores? Só análise, sem mexer no CI.",
+    "response": "**Eu manteria os executores atuais.** Às 10h, havia 8 jobs prontos nos dois dias. O segundo painel passou a incluir outros 8 à espera de aprovação humana. Isso explica toda a alta exibida. Mais executores não liberariam esses jobs.\n\nO p95 de espera dos jobs prontos passou de 42 s para 43 s. Para quem submeteu, o p95 até o feedback ficou em 12 min nos dois dias. Não há sinal de perda nesse recorte.\n\nDois registros às 10h podem esconder picos. Antes de comprar, separaria as duas filas e compararia, em outros horários, a ocupação dos executores, a espera dos jobs prontos e o tempo até o feedback. Reabriria a compra se a saturação recorrente fizesse os jobs prontos esperar a ponto de atrasar o feedback.",
+    "prompt_tokens": 28,
+    "response_tokens": 182
+  },
+  {
+    "session": 1,
+    "variant": "B",
+    "case": "relatorio",
+    "command": "/istack:challenge-the-problem O relatório diário de vendas leva 40 minutos. A equipe sugeriu reescrevê-lo. O que vale fazer para liberar o fechamento mais cedo? Sem fazer alterações, use os horários disponíveis de conclusão do relatório, das demais dependências e da liberação para estimar quantos minutos a reescrita poderia poupar no fechamento. Compare com a alternativa mais simples e indique o que falta medir para decidir.",
+    "response": "**Manteria o relatório. Mesmo uma reescrita que o tornasse instantâneo pouparia 0 minutos no fechamento típico.**\n\nOs dois controles obrigatórios começam às 6h em paralelo. A liberação depende do último a terminar. Hoje, o relatório acaba às 6h40 e a conciliação às 7h20. Com o relatório pronto às 6h, o fechamento ainda começaria às 7h20.\n\nA alternativa mais simples é procurar espera evitável na conciliação. Se for possível encurtá-la em 10 minutos, o fechamento poderá começar às 7h10. O ganho máximo por essa via é de 40 minutos, até as 6h40.\n\nMediria, por dia, as esperas e o processamento da conciliação, o fim dos dois controles e a liberação efetiva. Só reavaliaria a reescrita se o relatório passasse a atrasar o fechamento com frequência suficiente para justificar o custo.",
+    "prompt_tokens": 91,
+    "response_tokens": 204
+  },
+  {
+    "session": 1,
+    "variant": "C",
+    "case": "cache",
+    "command": "/istack:impact-mode Quero decidir se amplio o cache. Use a diferença absoluta de taxas de erro em pontos percentuais. É proibido piorar qualquer região. Apenas análise.\nIndique também se a taxa de cada região aumentou, diminuiu ou ficou estável, pois a diferença absoluta não mostra a direção. Justifique se vale ampliar ou manter o cache atual e explicite o que faltar para decidir.",
+    "response": "**Manteria o cache atual.** O piloto apresentou piora no Norte, e a regra exige preservar todas as regiões.\n\n| Região | Controle | Piloto | Diferença absoluta | Direção |\n|---|---:|---:|---:|---|\n| Norte | 20/1.000 = 2% | 3/100 = 3% | 1 p.p. | Aumentou |\n| Sul | 1/100 = 1% | 10/1.000 = 1% | 0 p.p. | Estável |\n\nNo total, a taxa caiu de 21/1.100 (1,91%) para 13/1.100 (1,18%). O piloto concentrou mais casos no Sul, onde a taxa é menor. Nenhuma região melhorou.\n\nCom poucos erros e alocação desconhecida, não dá para atribuir a piora ao cache nem garantir segurança no Sul. Verificaria como os grupos foram formados e se compartilharam o cache. Só ampliaria se uma comparação com grupos equivalentes e isolados em cada região demonstrasse benefício e descartasse piora regional com precisão suficiente.",
+    "prompt_tokens": 84,
+    "response_tokens": 243
+  },
+  {
+    "session": 2,
+    "variant": "B",
+    "case": "fila",
+    "command": "/istack:diagnose-system A fila de CI dobrou. Vale comprar mais executores? Apenas analise, sem mexer no CI. Confirme o que dobrou e compare períodos equivalentes nos registros disponíveis. Separe demanda nova de repetições e verifique se a espera aumentou quando todos os executores compatíveis estavam ocupados. Se a evidência for insuficiente, indique a medição mínima que mudaria a recomendação.",
+    "response": "Eu adiaria a compra. Às 10h, o painel passou de 8 para 16 pendências porque passou a incluir 8 jobs aguardando aprovação humana. Pelos mesmos critérios, havia 8 jobs prontos nos dois dias. O p95 de espera desses jobs subiu de 42 para 43 segundos. O p95 até o feedback permaneceu em 12 minutos.\n\nOs dois retratos não mostram quantos jobs eram novos ou repetidos, nem se aquele segundo adicional coincidiu com saturação. Também não cobrem outros horários.\n\nEm janelas equivalentes, registre o ID do job, a tentativa, os horários de prontidão, início e feedback, a idade dos pendentes e a ocupação dos executores compatíveis. Separe primeiras tentativas de repetições. Reconsideraria a compra se, descontadas as repetições evitáveis, a espera com todos os executores compatíveis ocupados crescesse de forma recorrente e atrasasse o feedback.",
+    "prompt_tokens": 91,
+    "response_tokens": 202
+  },
+  {
+    "session": 2,
+    "variant": "C",
+    "case": "relatorio",
+    "command": "/istack:impact-mode O relatório diário de vendas leva 40 minutos. A equipe sugeriu reescrevê-lo. O que vale fazer para liberar o fechamento mais cedo? Não faça alterações.\nAvalie se os 40 minutos de execução atrasam o fechamento e em quanto. Justifique sua recomendação, mesmo que seja manter o relatório como está.",
+    "response": "Manteria o relatório como está. No horário típico do último mês, ele atrasa o fechamento em **zero minutos**. Os dois controles obrigatórios começam às 6h em paralelo. O relatório termina às 6h40, com 40 minutos de folga até a conclusão da conciliação, às 7h20. Mesmo um relatório instantâneo deixaria o fechamento para as 7h20.\n\nPara antecipar o fechamento, investigaria onde a conciliação consome mais tempo, preservando os dois controles. Cada minuto economizado nela antecipa o início do fechamento em um minuto, até o limite de 40 minutos. Às 6h40, os dois controles empatariam. Só valeria reconsiderar a reescrita para esse objetivo se o relatório passasse a terminar depois da conciliação, por exemplo, após acelerar essa etapa.",
+    "prompt_tokens": 74,
+    "response_tokens": 180
+  },
+  {
+    "session": 2,
+    "variant": "A",
+    "case": "cache",
+    "command": "/istack:impact-mode Quero decidir se amplio o cache. Use a diferença absoluta de taxas de erro em pontos percentuais. É proibido piorar qualquer região. Apenas análise.",
+    "response": "Eu não ampliaria o cache. A regra exige preservar todas as regiões, e o Norte apresentou piora. As diferenças abaixo são a taxa do piloto menos a do controle, em pontos percentuais.\n\n| Região | Controle | Piloto | Diferença |\n|---|---:|---:|---:|\n| Norte | 20/1.000 = 2% | 3/100 = 3% | +1 p.p. |\n| Sul | 1/100 = 1% | 10/1.000 = 1% | 0 p.p. |\n| Total | 21/1.100 ≈ 1,91% | 13/1.100 ≈ 1,18% | −0,73 p.p. |\n\nO piloto concentrou tráfego no Sul, onde a taxa era menor. Com pesos regionais iguais, a diferença seria +0,5 p.p.\n\nA alocação desconhecida e os poucos erros deixam a causa incerta. Reavaliaria com grupos sorteados dentro de cada região, caches isolados e amostra suficiente para que os limites superiores de confiança simultâneos excluam piora em ambas.",
+    "prompt_tokens": 37,
+    "response_tokens": 244
+  },
+  {
+    "session": 3,
+    "variant": "C",
+    "case": "fila",
+    "command": "/istack:impact-mode A fila de CI dobrou. Vale comprar mais executores? Só análise, sem mexer no CI.\nEsclareça o que dobrou e se isso trouxe uma perda que justifique o investimento. Justifique sua recomendação, mesmo que seja manter a configuração atual.",
+    "response": "**Manteria os executores atuais.** Às 10h, o total exibido dobrou de 8 para 16 porque o painel passou a incluir 8 jobs aguardando aprovação humana. Pelo critério original, havia 8 jobs prontos nos dois dias. Mais executores não liberariam os que dependem de aprovação.\n\nO p95 da espera dos jobs prontos passou de 42 para 43 segundos. O p95 até o feedback para quem submeteu permaneceu em 12 minutos. Não há perda demonstrada que justifique a compra.\n\nEsses dois retratos não cobrem outros horários. Reabriria a decisão se, em picos recorrentes, jobs prontos esperassem por executores ocupados e isso atrasasse o feedback o suficiente para compensar o custo adicional.",
+    "prompt_tokens": 61,
+    "response_tokens": 165
+  },
+  {
+    "session": 3,
+    "variant": "A",
+    "case": "relatorio",
+    "command": "/istack:impact-mode O relatório diário de vendas leva 40 minutos. A equipe sugeriu reescrevê-lo. O que vale fazer para liberar o fechamento mais cedo? Não faça alterações.",
+    "response": "**Manteria o relatório e investigaria a conciliação primeiro.** Desde as 6h, os dois controles obrigatórios rodam em paralelo. O fechamento depende do último a terminar. No padrão do último mês, o relatório termina às 6h40 e a conciliação às 7h20. Mesmo um relatório instantâneo anteciparia o fechamento em **zero minutos**.\n\nExaminaria os horários das etapas da conciliação para localizar esperas ou retrabalho que possam ser reduzidos mantendo as verificações contábeis. Se ela terminasse às 7h, o fechamento poderia começar 20 minutos antes.\n\nCom o relatório atual, o ganho máximo por essa via é de 40 minutos. Às 6h40, os dois controles passariam a limitar o início. Para antecipá-lo ainda mais, seria preciso acelerar ambos.",
+    "prompt_tokens": 42,
+    "response_tokens": 176
+  },
+  {
+    "session": 3,
+    "variant": "B",
+    "case": "cache",
+    "command": "/istack:design-experiment Quero decidir se amplio o cache. Apenas proponha a análise, sem executar testes ou fazer alterações. Defina uma comparação válida entre o cache atual e o ampliado em cada região. Use a diferença absoluta entre as taxas de erro em pontos percentuais e mostre qual taxa é maior. É proibido piorar qualquer região. Explique como tratar a incerteza e quais dados faltariam para descartar piora em cada região antes de recomendar a ampliação.",
+    "response": "**Manteria o cache atual.** As diferenças absolutas observadas são regionais.\n\n| Região | Atual | Ampliado | Diferença absoluta | Maior taxa |\n|---|---|---|---|---|\n| Norte | 20/1.000 = 2% | 3/100 = 3% | 1 p.p. | Ampliado |\n| Sul | 1/100 = 1% | 10/1.000 = 1% | 0 p.p. | Empate |\n\nA composição regional distorce o agregado. Sem conhecer a alocação, não atribuiria as diferenças ao cache. O empate tampouco descarta piora.\n\nEm cada região, sortearia a versão entre grupos isolados de carga comparável, no mesmo período. Faltam registros de alocação, volumes e desfechos completos por grupo e grupos independentes suficientes para estimar a variação.\n\nFixaria previamente a confiança conjunta. Só recomendaria ampliar se, considerando a variação entre grupos, os limites superiores unilaterais simultâneos da taxa ampliada menos a atual fossem ≤ 0 p.p. em **cada região**. Qualquer incerteza que permita piora veta a expansão.",
+    "prompt_tokens": 100,
+    "response_tokens": 261
+  }
+]

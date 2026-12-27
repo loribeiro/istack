@@ -7,6 +7,14 @@ description: "Conduza uma decisão de engenharia que atravessa diagnóstico, mod
 
 Abra com a decisão que a pessoa precisa tomar. Respeite o modo solicitado (explicar, recomendar, prototipar ou alterar). Escolha a rota mais curta que resolva a incerteza. Não imprima o processo inteiro.
 
+## Antes de escolher o método
+
+Recupere a decisão a partir do pedido original e dos esclarecimentos explícitos. Se receber um texto refinado, confira se ele acrescentou uma causa, um método ou uma obrigação sem respaldo. Trate sugestões do help como opcionais. Preserve requisitos do usuário, inclusive técnicas exigidas, unidades, restrições de escopo e correções posteriores. Pergunte só se uma contradição material continuar sem solução.
+
+Quando houver dúvida sobre o problema, distingua a observação da perda real e da explicação proposta. Verifique se a comparação sustenta a premissa e se resolver o sintoma mudaria o resultado. Se o benefício não justificar trabalho adicional, recomende manter ou simplificar e diga o que reabriria a decisão. Não reabra uma tarefa já decidida sem contradição relevante.
+
+Escolha a fonte, o método e a verificação mais simples capazes de mudar o veredito, conforme as evidências e a autorização disponíveis. Em uma investigação, procure uma observação independente que possa contrariar a explicação mais provável. Se faltar evidência, descreva a menor verificação discriminante. Em um pedido de análise, limite experimentos a propostas.
+
 ## Roteamento
 
 Leia apenas os SKILL.md irmãos relevantes, relativos a esta pasta. Reaproveite resultados já sustentados. As etapas são pontos de retorno, não um formulário obrigatório.

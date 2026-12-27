@@ -1,18 +1,32 @@
 # Entrevista orientada pela decisão
 
-Distinga fatos relatados, decisões tomadas e pontos em aberto. Use o histórico da conversa e material já fornecido. Se um fato necessário for diretamente verificável em um trecho ou arquivo local indicado e autorizado, consulte apenas o necessário em leitura. Adie consultas a sistemas, coleta de telemetria e testes para o prompt final. Respeite pedidos de usar somente a mensagem.
+Reaproveite o pedido e esclarecimentos da mesma conversa. Consulte somente o trecho ou arquivo indicado e autorizado que esclareça um fato necessário. Respeite pedidos de usar apenas a mensagem. Coleta de dados, investigação e testes pertencem à execução.
+
+## Leia a intenção antes de abrir uma rodada
+
+Aplique internamente estas cinco perguntas ao primeiro pedido e atualize apenas o que mudou a cada resposta. As perguntas são fixas. A conversa acompanha as lacunas do caso.
+
+| Pergunta | O que buscar na fala da pessoa |
+|---|---|
+| 1. O que motivou o pedido? | Situação observada, oportunidade ou incômodo. Diferencie um relato de uma explicação. |
+| 2. Que decisão ou entrega a pessoa espera daqui? | Entender, escolher, recomendar, especificar, implementar ou verificar. |
+| 3. Para quem o resultado importa e como reconhecer sucesso? | Efeito útil, critério de aceitação ou prioridade. Não exija uma meta numérica se basta uma condição qualitativa. |
+| 4. Quais limites e proteções valem? | Escopo autorizado, custo, prazo, riscos e o que precisa continuar funcionando. O silêncio não amplia permissões. |
+| 5. O que já foi decidido e o que ainda é hipótese? | Escolhas firmes, propostas em avaliação e preferências negociáveis. |
+
+Para cada ponto, distinga **respondido**, **em aberto**, **contraditório** ou **irrelevante para este pedido**. Não exiba o preenchimento, não some pontos nem peça cinco respostas. Falta de contexto não é uma autorização para inventá-lo.
 
 ## Quando perguntar
 
-Imagine duas respostas plausíveis. Se ambas levariam ao mesmo comando, método e critério de sucesso, elimine a pergunta. Peça à pessoa decisões de prioridade, restrições e significados que só ela conhece. Dados que a própria investigação deve obter entram como verificações no prompt.
+Para cada ponto em aberto ou contraditório, imagine duas respostas plausíveis. Pergunte se a diferença muda a decisão, o significado do relato, os limites de ação ou o que seria um resultado aceitável. Só entreviste quando a lacuna depender da pessoa. Se uma investigação puder resolvê-la, deixe a verificação com quem executará o trabalho. Se a única diferença for a forma de investigar, deixe a questão em aberto.
 
-- **Adaptativo.** Se a decisão já estiver clara, entregue o prompt agora. Caso contrário, pergunte primeiro o que mais mudaria a abordagem. Uma pergunta por vez. Uma resposta pode bastar.
-- **Deep.** Organize as decisões por dependência. Em cada rodada agrupe até três questões independentes já respondíveis. Numere-as. Deixe questões dependentes para depois da resposta. Explore a premissa que mais ameaça a decisão, alternativas plausíveis, limites de dano e qual evidência inverteria a escolha, apenas quando relevantes. Evite uma entrevista artificial quando o pedido estiver completo.
+- **Adaptativo.** Se a intenção estiver clara, entregue o prompt. Caso contrário, faça a pergunta de maior consequência e espere. Uma resposta pode bastar.
+- **Deep.** Agrupe até três perguntas independentes por rodada. Numere-as e espere. Deixe as que dependem de uma escolha para a próxima rodada. Explore compromissos, limites de dano e critérios de sucesso só quando mudarem a decisão. Pare assim que o contexto bastar.
 
-Ofereça opções claras e, para escolhas, uma recomendação breve com motivo. Para fatos desconhecidos, ofereça “não sei” sem sugerir uma medição como fato. Se precisar esclarecer uma contradição, apresente as duas versões. Não repita o que já foi respondido.
+Comece em termos neutros. “O que dobrou?” esclarece uma observação. “Está faltando capacidade?” já sugere uma causa. Se usar alternativas, inclua espaço para outra resposta ou “não sei”. Recomende uma prioridade somente quando fizer sentido e deixe que a pessoa decida. Não peça a escolha de uma ferramenta para destravar o help.
+
+Se uma proposta puder ser uma obrigação ou uma ideia em avaliação, esclareça a diferença quando isso mudar o trabalho. Não reabra escolhas explícitas. Se uma correção posterior substituir um dado, preserve o histórico e identifique qual versão vale.
 
 ## Quando encerrar
 
-A cada resposta, descarte os caminhos que perderam sentido e atualize o objetivo. Termine quando o próximo passo estiver definido ou quando a pessoa pedir para avançar. Diante de “não sei”, converta a lacuna em verificação inicial. Se o usuário não souber nada além do sintoma, proponha um diagnóstico mínimo. Não exija confirmação adicional para redigir um prompt.
-
-Por exemplo, “a fila dobrou” pode significar quantidade de jobs, tempo de espera ou tempo até o retorno. Esclareça a grandeza se isso mudar o método. Não suponha p95, causa, orçamento ou meta. Se já foi dito que o p95 de espera dobrou e a meta é identificar a causa, a janela de comparação pode ser definida na investigação.
+Elimine perguntas respondidas e caminhos que perderam relevância. Se a pessoa disser “não sei”, registre a incerteza sem insistir. Se a incerteza envolver autorização, limite o escopo proposto ao que já estava autorizado. Se pedir o prompt agora, conclua com o que houver. Não exija confirmação extra nem faça a investigação durante a entrevista.

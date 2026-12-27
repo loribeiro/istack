@@ -27,7 +27,9 @@ O [checkout analisado](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb1
 
 ## Como o help prepara uma tarefa
 
-Desde a versão 0.6.0, [help](../skills/help/SKILL.md) seleciona referências sob demanda. A [entrevista](../skills/help/references/grill.md) identifica decisões em aberto. O [refinamento](../skills/help/references/sharpen.md) traduz as respostas em fontes, método e critério de verificação. O [mapa](../skills/help/references/routing.md) escolhe a entrada para o [prompt final](../skills/help/references/prompt.md). A conversa guarda as respostas. O plugin não adiciona armazenamento, hooks ou comandos públicos.
+Desde a versão 0.6.0, [help](../skills/help/SKILL.md) seleciona referências sob demanda. A [entrevista](../skills/help/references/grill.md) identifica decisões em aberto. A partir da versão 0.7.0, o [refinamento](../skills/help/references/sharpen.md) preserva o pedido original, os esclarecimentos e os limites aceitos. Hipóteses do usuário continuam em avaliação. Uma técnica exigida pelo usuário continua obrigatória. O [mapa](../skills/help/references/routing.md) escolhe a entrada para o [prompt final](../skills/help/references/prompt.md). A conversa guarda as respostas. O plugin não adiciona armazenamento, hooks ou comandos públicos.
+
+O [impact-mode](../skills/impact-mode/SKILL.md) confere se a formulação alterou a intenção. Antes de escolher fontes e métodos, verifica se a mudança observada representa perda e se a intervenção proposta pode afetar o resultado. Pode encerrar a investigação quando houver evidência suficiente para manter a situação atual. Para uma tarefa já decidida, segue o escopo acordado.
 
 A entrevista foi inspirada em [grill-me e grilling, de Matt Pocock](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md). O refinamento se inspira em [sharpen, de Lauren Tan, no espelho do pstack](https://github.com/backnotprop/pstack/blob/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7/skills/sharpen/SKILL.md). O istack usa instruções próprias, com profundidade ajustável, sem instalar o pacote de Matt Pocock ou invocar automaticamente comandos manuais do pstack.
 

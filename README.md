@@ -16,13 +16,17 @@ O Claude Code instala também `pstack@istack` diretamente do [backnotprop/pstack
 
 ### Da dúvida ao primeiro comando
 
-Descreva a situação com suas palavras. O help preserva as restrições, escolhe uma skill e devolve um prompt para revisar e copiar. A execução começa quando você envia o comando sugerido.
+Descreva a situação com suas palavras. O help preserva o pedido original e separa os esclarecimentos das decisões em aberto. Se você já escolheu um método, ele continua no prompt. Nos demais casos, a escolha fica com a skill que vai investigar. A execução começa quando você envia o comando sugerido.
 
 | Modo | Exemplo | Comportamento |
 |---|---|---|
 | Adaptativo | `/istack:help A fila de CI dobrou. Por onde começo?` | Pergunta o que dobrou se isso mudar a análise. |
-| Rápido | `/istack:help quick A fila de CI dobrou.` | Entrega o prompt imediatamente e inclui a verificação da métrica. |
-| Aprofundado | `/istack:help deep Vale trocar o cache?` | Explora decisões em rodadas, com alternativas e critérios de sucesso. |
+| Rápido | `/istack:help quick A fila de CI dobrou.` | Entrega o prompt imediatamente e conserva a dúvida sobre o indicador. |
+| Aprofundado | `/istack:help deep Vale trocar o cache?` | Esclarece em rodadas o objetivo, os limites e o que seria aceitável. |
+
+“Vale comprar mais executores?” leva ao `/istack:impact-mode`, que pode concluir que o investimento é desnecessário. “Quero identificar a causa da espera” leva ao `/istack:diagnose-system`.
+
+Antes de perguntar, o help verifica [cinco pontos de intenção](skills/help/references/grill.md). Se a resposta depender de você e mudar o trabalho, ele pergunta. Dúvidas técnicas ficam para a investigação.
 
 Para conhecer o catálogo, use `/istack:help Liste as skills`. No Codex, substitua `/istack:help` por `$help`. Veja [exemplos de conversa](skills/help/references/examples.md).
 
@@ -85,5 +89,7 @@ python3 tools/setup.py --check-pstack ../pstack
 O comando de checagem não instala nem executa código do pstack. Em uma solicitação que precise dele, indique a pasta do checkout. Consulte a [arquitetura](docs/architecture.md) e o [contrato de integração](skills/impact-mode/references/pstack.md). O arquivo de distribuição contém só o istack.
 
 ## Estado da validação
+
+O [piloto de refinamento](evals/intent/results.md) comparou o pedido original, a versão 0.6.0 e a 0.7.0 nos mesmos três casos. As decisões coincidiram.
 
 As 14 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Na [segunda rodada](evals/round2.md), oito sessões decidiram corretamente entre comprar capacidade e consolidar trabalho repetido. O controle também acertou. Na [avaliação das quatro especialidades](evals/science/results.md), três atenderam a todos os critérios iniciais. A pesquisa teve um resultado parcial e uma nova sessão com um caso de múltiplas reservas. Ainda não há evidência de ganho de produtividade em projetos reais ou execução completa de PRs com pstack.

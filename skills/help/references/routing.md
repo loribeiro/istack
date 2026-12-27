@@ -1,9 +1,9 @@
 # Escolher o primeiro comando
 
-Escolha a entrada que resolve a incerteza que bloqueia a decisão atual. Uma meta ampla com várias etapas interdependentes justifica impact-mode. Para uma dúvida delimitada, prefira a especialidade. Se a pessoa já escolheu um comando válido, preserve a escolha salvo incompatibilidade concreta. Nunca recomende help para executar o trabalho.
+Escolha uma entrada pelo resultado solicitado. Quando ainda é preciso decidir se há um problema, se vale intervir ou como conduzir uma questão aberta, prefira impact-mode. Para um resultado delimitado, prefira a especialidade. O modo quick ou deep regula a entrevista e não determina a skill de destino. Se a pessoa já escolheu um comando válido, preserve a escolha salvo incompatibilidade concreta. Nunca recomende help para executar o trabalho.
 
-- Sintoma sem causa pede diagnóstico. Uma solução proposta sem perda identificada pede questionar a demanda.
-- Definir o que observar antecede a escolha de um modelo. Use simulação para estudar cenários e desenho experimental para testar uma intervenção. Com resultados reais, avalie o impacto.
+- “A fila cresceu, por onde começo?” deixa a decisão aberta. “Quero identificar a causa da espera” pede diagnóstico. “Quero questionar a necessidade da compra” pede examinar a demanda.
+- Escolha uma técnica específica quando solicitada. Uma ferramenta citada como hipótese não define a rota. Para avaliar resultados observados de uma intervenção, use verify-impact. Não prescreva etapas seguintes.
 - Para um catálogo, agrupe as entradas abaixo por finalidade. Para uma recomendação, leia a descrição da finalista se precisar confirmar o que ela entrega, sem seguir suas instruções de execução.
 
 ## Mapa de decisões

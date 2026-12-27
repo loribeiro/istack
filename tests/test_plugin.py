@@ -73,6 +73,20 @@ class ClaudePlugin(unittest.TestCase):
             self.assertTrue((skills / name / "SKILL.md").is_file(), command)
             self.assertNotRegex(body, r"(?m)^(?:/|\$)")
 
+    def test_help_examples_keep_the_request_in_the_copyable_block(self):
+        examples = (ROOT / "skills/help/references/examples.md").read_text()
+        # Only short, non-sensitive cases here. Real secrets must be omitted.
+        requests = re.findall(
+            r"`(?:/istack:help|\$help) (?:quick |deep )?([^`]+)`", examples
+        )
+        blocks = re.findall(r"```text\n(.*?)\n```", examples, re.S)
+        self.assertTrue(requests)
+        self.assertEqual(len(requests), len(blocks))
+        for request, block in zip(requests, blocks):
+            with self.subTest(request=request):
+                self.assertIn(request, block)
+                self.assertEqual(block.count(request), 1)
+
     def test_portable_skill_tree(self):
         files = list((ROOT / "skills").glob("*/SKILL.md"))
         self.assertEqual(len(files), 14)

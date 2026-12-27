@@ -1,12 +1,12 @@
-# Refinar o pedido
+# Refinar a intenção
 
-Preserve a pergunta que a pessoa quer responder. Aprofunde só os pontos que mudam a qualidade da resposta. Não devolva um questionário nem imponha um método sofisticado a uma escolha simples.
+Deixe claro o que precisa ser decidido e onde a pessoa já fixou limites. A profundidade do help vem da precisão dessas distinções.
 
-1. **Decisão e perda.** Quem percebe o efeito? Qual decisão o resultado deve orientar? Se a solução estiver em aberto, separe a meta da intervenção proposta. Se já foi decidida, mantenha-a.
-2. **Evidência primária.** Escolha a fonte mais próxima do evento e a comparação adequada. Indique o que procurar sem afirmar que a fonte existe ou está acessível. Use dados agregados com as limitações correspondentes.
-3. **Método.** Acrescente o ponto que um especialista verificaria primeiro, por exemplo distinguir demanda de tentativas repetidas. Especifique como distinguir explicações concorrentes ou comparar alternativas, sem ampliar o escopo.
-4. **Verificação.** Identifique uma observação independente que sustente ou derrube a conclusão. Preserve as restrições, o resultado relevante e riscos de deslocar o custo. Se faltar evidência, peça a menor medição que poderia mudar a recomendação.
+1. Preserve o pedido original. Separe o que foi relatado do que já foi demonstrado. Um indicador pode ter mudado sem que o resultado importante tenha piorado.
+2. Identifique a decisão e o efeito desejado, se conhecidos. Separe a proposta de solução da obrigação de adotá-la. “Vale trocar?” mantém a troca em avaliação. “A troca já foi aprovada” fixa a decisão.
+3. Preserve restrições, autorização, critérios de sucesso e métodos que a pessoa exigiu, inclusive unidades, sentido da comparação e exceções. Uma técnica mencionada como possibilidade continua opcional. Se a pessoa pedir que o executor escolha um método, mantenha essa escolha em aberto para ele.
+4. Registre só as lacunas que podem mudar a conclusão. Uma preferência sugerida na entrevista não vale como resposta. Não deduza orçamento, prazo, causa, métrica, acesso a dados ou permissão de execução.
 
-Quando um ensaio puder decidir uma questão técnica, peça um teste proporcional e uma recomendação baseada no observado, dentro das permissões recebidas. Em um pedido de análise, limite-se a propor o teste. Reserve preferências e compromissos de produto para a pessoa. Nunca transforme uma hipótese em causa comprovada ou uma meta sugerida em compromisso.
+Não acrescente hipóteses técnicas, fontes de dados, ferramentas, modelos, testes, procedimentos nem sequências de skills por iniciativa própria. O executor escolherá como verificar o que importa. Se o objetivo permitir, deixe espaço para concluir que não vale intervir. Não imponha essa alternativa quando a tarefa já estiver decidida.
 
-Em quick, retenha somente objetivo, restrição decisiva e verificação útil. Em deep, explicite também a alternativa que pode vencer e o critério de recuo, quando fizerem sentido.
+Antes de entregar, confira cada obrigação contra o pedido e os esclarecimentos. Remova as que surgiram apenas do seu refinamento. Se o texto original já bastar, conserve-o sem uma segunda versão redundante.

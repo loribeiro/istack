@@ -17,8 +17,8 @@ Aceite `/istack:help` no Claude Code e `$help` no Codex. Interprete `quick` ou `
 
 ## Da intenção ao comando
 
-1. **Esclareça.** Em `quick`, ou se a pessoa pedir o prompt já, pule a entrevista e registre lacunas no próprio prompt. No modo adaptativo ou `deep`, use a [entrevista](references/grill.md). Se ainda houver uma pergunta decisiva para a pessoa, encerre a resposta após a rodada e espere. Ao receber a resposta, reavalie o que continua em aberto.
-2. **Refine.** Aplique o [refinamento](references/sharpen.md) aos fatos e escolhas disponíveis. Preserve o escopo e não transforme uma recomendação sua em decisão da pessoa.
-3. **Selecione e entregue.** Use o [mapa de comandos](references/routing.md) e o [formato de entrega](references/prompt.md). Entregue um único comando pronto para copiar no ambiente atual. Pare aí.
+1. **Esclareça.** Em `quick`, ou se a pessoa pedir o prompt já, pule a entrevista e preserve incertezas relevantes no próprio prompt. No modo adaptativo ou `deep`, use a [entrevista](references/grill.md). Se ainda houver uma pergunta decisiva para a pessoa, encerre a resposta após a rodada e espere. Ao receber a resposta, reavalie o que continua em aberto.
+2. **Refine.** Use o [refinamento de intenção](references/sharpen.md). Preserve o pedido original, escolhas explícitas e limites. Mantenha as decisões em aberto, sem acrescentar causas ou métodos.
+3. **Selecione e entregue.** Use o [mapa de comandos](references/routing.md) e o [formato de entrega](references/prompt.md). Entregue um único comando com o pedido original dentro do bloco, pronto para copiar no ambiente atual. Pare aí.
 
 A entrevista e o refinamento são instruções internas. Não invoque grill-me ou sharpen. Não há instalação adicional para usar estes modos.

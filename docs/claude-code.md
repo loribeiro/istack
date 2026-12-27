@@ -4,7 +4,7 @@ A partir da versão 0.4.0, a instalação de **istack@istack** inclui **pstack@i
 
 | Plugin | Conteúdo verificado no Claude Code 2.1.153 |
 |---|---|
-| `istack@istack` 0.6.0 | 14 skills com o prefixo `/istack:` |
+| `istack@istack` 0.7.0 | 14 skills com o prefixo `/istack:` |
 | `pstack@istack` 0.15.51 | 60 skills com o prefixo `/pstack:` e dois agentes |
 
 Nenhum dos dois declara hooks ou servidores MCP nesta revisão. A dependência usa o espelho citado acima. Se já instalou outra distribuição do pstack, verifique possíveis duplicações do prefixo `/pstack:` em `/plugin`.
@@ -70,11 +70,13 @@ Abra `/istack:help` sem argumentos para ver como começar. Você também pode pe
 
 ### Refine um problema com o help
 
-Na versão 0.6.0, a ajuda combina entrevista, refinamento e seleção de um comando. O catálogo e as comparações continuam disponíveis diretamente. A ajuda não executa a tarefa descrita.
+Na versão 0.7.0, a ajuda combina entrevista, refinamento e seleção de um comando. O catálogo e as comparações continuam disponíveis diretamente. O bloco para copiar conserva o pedido original e distingue as respostas da entrevista. Trechos sensíveis são omitidos. A ajuda termina antes da execução.
 
 - **Adaptativo** é o padrão. Se uma resposta puder mudar a abordagem, o help pergunta uma coisa por vez. Um pedido suficientemente claro já recebe o comando.
-- **Quick** pula a entrevista. As dúvidas viram verificações no prompt.
+- **Quick** pula a entrevista. As dúvidas relevantes permanecem explícitas no prompt.
 - **Deep** agrupa até três questões independentes por rodada. Suas respostas determinam quais decisões ainda precisam ser exploradas.
+
+Nos modos adaptativo e deep, antes de entrevistar, o help confere [cinco perguntas de intenção](../skills/help/references/grill.md). Ele verifica motivação, entrega esperada, efeito desejado, limites e decisões já tomadas. Uma lacuna só vira pergunta quando a resposta depende da pessoa e muda o trabalho. “O que dobrou?” pode esclarecer o relato. “Qual era a ocupação dos executores?” pode ficar para a investigação.
 
 Coloque `quick` ou `deep` logo depois de `/istack:help`. Responda na mesma conversa. Diga “não sei” para deixar uma informação como lacuna ou “gere o prompt agora” para encerrar a entrevista.
 
@@ -84,7 +86,16 @@ Coloque `quick` ou `deep` logo depois de `/istack:help`. Responda na mesma conve
 /istack:help deep Estamos pensando em substituir o cache. Como decidir?
 ```
 
-No primeiro exemplo, se o que dobrou foi o p95 de espera e a decisão é encontrar a causa, a ajuda pode recomendar `/istack:diagnose-system`. O prompt deve indicar quais eventos comparar e como distinguir demanda nova, repetições e falta de capacidade. Veja [as conversas de exemplo](../skills/help/references/examples.md).
+No primeiro exemplo, o help pode perguntar o que dobrou. Se a resposta for “o p95 da espera, quero decidir se vale agir e só autorizo análise”, o resultado pode ser o seguinte.
+
+```text
+/istack:impact-mode
+Pedido original — A fila de CI dobrou e não sei por onde começar.
+Esclarecimento — O p95 da espera dobrou. Quero decidir se vale agir. Apenas análise.
+Ainda não sabemos se houve prejuízo relevante. Justifique sua recomendação.
+```
+
+O impact-mode decide qual evidência buscar e como verificar a premissa. Se a pessoa solicitar uma técnica específica, por exemplo “compare por simulação”, o help preserva esse requisito. Uma pergunta como “será que precisamos simular?” deixa a escolha em aberto. Veja [as conversas de exemplo](../skills/help/references/examples.md).
 
 ### Comece uma análise
 
