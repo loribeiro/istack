@@ -14,6 +14,10 @@ O istack é um plugin nativo com marketplace no próprio repositório público. 
 
 O Claude Code instala também `pstack@istack` diretamente do [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7) na revisão fixada pelo catálogo. Os dois plugins precisam estar habilitados. Quem já tem uma versão anterior deve seguir a [atualização](docs/claude-code.md#atualização-e-remoção).
 
+### O que entra no contexto
+
+A partir da versão 0.8.0, apenas `help` e `impact-mode` ficam disponíveis para seleção automática. Chame as outras 12 especialidades pelo nome ou deixe o impact-mode consultar o guia relevante. Na instalação de teste, o catálogo do istack acrescentou cerca de **34 tokens** no Claude Code. Veja [medições, limites e custos das leituras](docs/context.md).
+
 ### Da dúvida ao primeiro comando
 
 Descreva a situação com suas palavras. O help preserva o pedido original e separa os esclarecimentos das decisões em aberto. Se você já escolheu um método, ele continua no prompt. Nos demais casos, a escolha fica com a skill que vai investigar. A execução começa quando você envia o comando sugerido.
@@ -34,7 +38,7 @@ Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para limit
 
 ## Codex e exemplos locais
 
-Abra esta pasta como projeto. Em uma cópia recém-extraída, rode os comandos abaixo com Python 3.10+ e Git. O primeiro cria links locais em `.agents/skills/` no macOS ou Linux. O instalador preserva destinos existentes e pode ser executado novamente. Não há pacotes Python a instalar.
+Abra esta pasta como projeto. Em uma cópia recém-extraída, rode os comandos abaixo com Python 3.10+ e Git. O primeiro cria links locais em `.agents/skills/` no macOS ou Linux. O instalador preserva destinos existentes e pode ser executado novamente. Esses comandos dispensam pacotes Python adicionais. No Codex, as 12 especialidades também usam invocação explícita, como `$diagnose-system`.
 
 ```sh
 python3 tools/setup.py --project .
@@ -67,13 +71,13 @@ O [caso de um executor de CI](examples/ci.md) percorre as quatro especialidades.
 | Situação | Entrada |
 |---|---|
 | Descobrir comandos e exemplos | [help](skills/help/SKILL.md) |
-| Escolher se vale investir | [challenge-the-problem](skills/challenge-the-problem/SKILL.md) · [evaluate-leverage](skills/evaluate-leverage/SKILL.md) |
-| Explicar uma perda | [diagnose-system](skills/diagnose-system/SKILL.md) |
-| Transferir soluções e modelar | [abstract-problem](skills/abstract-problem/SKILL.md) · [research-analogues](skills/research-analogues/SKILL.md) · [mathematical-modeling](skills/mathematical-modeling/SKILL.md) |
-| Definir garantias | [specify-behavior](skills/specify-behavior/SKILL.md) |
-| Testar uma política | [design-experiment](skills/design-experiment/SKILL.md) · [simulate](skills/simulate/SKILL.md) |
-| Dimensionar paralelismo | [optimize-orchestration](skills/optimize-orchestration/SKILL.md) |
-| Rever uma entrega | [verify-impact](skills/verify-impact/SKILL.md) · [capitalize](skills/capitalize/SKILL.md) |
+| Escolher se vale investir | [challenge-the-problem](skills/challenge-the-problem/guide.md) · [evaluate-leverage](skills/evaluate-leverage/guide.md) |
+| Explicar uma perda | [diagnose-system](skills/diagnose-system/guide.md) |
+| Transferir soluções e modelar | [abstract-problem](skills/abstract-problem/guide.md) · [research-analogues](skills/research-analogues/guide.md) · [mathematical-modeling](skills/mathematical-modeling/guide.md) |
+| Definir garantias | [specify-behavior](skills/specify-behavior/guide.md) |
+| Testar uma política | [design-experiment](skills/design-experiment/guide.md) · [simulate](skills/simulate/guide.md) |
+| Dimensionar paralelismo | [optimize-orchestration](skills/optimize-orchestration/guide.md) |
+| Rever uma entrega | [verify-impact](skills/verify-impact/guide.md) · [capitalize](skills/capitalize/guide.md) |
 | Conduzir o conjunto | [impact-mode](skills/impact-mode/SKILL.md) · [ficha de decisão](skills/impact-mode/references/decision.md) |
 
 ## Integração opcional no Codex

@@ -1,0 +1,30 @@
+name: Contexto e regressões
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testes locais
+        run: python -m unittest discover -s tests
+      - name: Medir instruções e comparar com a base
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          python -m pip install tiktoken==0.12.0
+          python tools/context_budget.py --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"

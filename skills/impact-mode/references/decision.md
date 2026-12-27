@@ -18,3 +18,7 @@ Use apenas as linhas que alteram a escolha. Preserve a previsão inicial. Acresc
 
 | Data | Previsão ou revisão | Evidência | Decisão e próximo gatilho |
 |---|---|---|---|
+
+## Retomada curta
+
+Quando pedirem transferência, entregue um bloco autossuficiente com decisão pendente, limites, última conclusão e incerteza, versão da evidência, caminho e próxima verificação. Omita logs e segredos. Na outra sessão revalide apenas o que puder ter mudado. O resumo não amplia autorização.

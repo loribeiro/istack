@@ -1,4 +1,5 @@
 """Test a local Claude Code installation with a disposable home and configuration."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,41 @@ from setup import check_pstack
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def check(work):
+def check_catalog(cli, work, env):
+    """Read /context locally in a disposable profile, with no live inference endpoint."""
+    config = work / ".claude/settings.json"
+    original = config.read_text()
+    settings = json.loads(original)
+    isolated = dict(env, ANTHROPIC_BASE_URL="http://127.0.0.1:1",
+                    ANTHROPIC_API_KEY="offline-placeholder", NO_PROXY="127.0.0.1",
+                    no_proxy="127.0.0.1")
+    totals = []
+    try:
+        for enabled in (False, True):
+            settings["enabledPlugins"]["istack@istack"] = enabled
+            config.write_text(json.dumps(settings))
+            table = subprocess.check_output(
+                [cli, "-p", "--model", "sonnet", "--no-session-persistence", "/context"],
+                cwd=work, env=isolated, text=True, timeout=45)
+            row = re.search(r"\| Skills \| ([0-9.,]+)(k?) \|", table)
+            if not row or "Plugin (pstack)" not in table:
+                raise SystemExit("Formato de /context ou catálogo base incompatível.")
+            names = set(re.findall(r"\| (\S+) \| Plugin \(istack\) \|", table))
+            expected = {"impact-mode", "help"} if enabled else set()
+            if names != expected:
+                raise SystemExit(f"Catálogo inesperado do istack: {sorted(names)}")
+            if row[2]:
+                raise SystemExit("Contagem arredondada no /context. Confira manualmente.")
+            totals.append(int(row[1].replace(",", "")))
+    finally:
+        config.write_text(original)
+    delta = totals[1] - totals[0]
+    print(f"Skills com pstack: {totals[0]} · com ambos: {totals[1]} · istack: {delta}")
+    if not 0 < delta <= 100:
+        raise SystemExit("Diferença do catálogo fora do intervalo de 1 a 100 tokens.")
+
+
+def check(work, *, context=False):
     binary = shutil.which("claude")
     if not binary:
         raise SystemExit("Claude Code não encontrado no PATH.")
@@ -84,6 +119,8 @@ def check(work):
             if manual != names - {"setup-pstack"}:
                 raise SystemExit("Revise as regras de invocação do pstack.")
         print(f"{name} {release} · {len(names)} skills reconhecidas.")
+    if context:
+        check_catalog(cli, work, env)
     plugin("uninstall", "istack@istack")
     plugin("marketplace", "remove", "istack")
     if json.loads(plugin("list", "--json")):
@@ -91,5 +128,8 @@ def check(work):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--context", action="store_true",
+                        help="Compare a categoria Skills no /context do Claude Code 2.1.153.")
     with TemporaryDirectory(prefix="istack-claude-") as folder:
-        check(Path(folder))
+        check(Path(folder), context=parser.parse_args().context)

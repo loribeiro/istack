@@ -8,3 +8,9 @@ Explique em uma frase por que o comando ajuda na decisão. Entregue um único bl
 - Acrescente apenas o necessário para tornar a tarefa autônoma. Registre a decisão, os limites confirmados e o que permanece incerto. Se a intervenção estiver em aberto, peça uma recomendação justificada que admita manter a situação atual. Não preencha campos vazios nem invente fatos.
 
 Em quick, privilegie um bloco curto. Em deep, separe escolhas firmes de premissas em aberto quando isso evitar confusão. Se a pessoa pedir um percurso, explique possibilidades condicionais fora do bloco antes do comando. O prompt não deve obrigar a segui-las.
+
+## Transferir para outra sessão
+
+O bloco deve funcionar sozinho. Inclua apenas esclarecimentos decisivos e referências autorizadas necessárias para localizar a evidência. Ao retomar, verifique se a versão continua válida. Nesta conversa, evite repetir o histórico.
+
+Somente com pedido explícito de salvamento, grave o bloco em Markdown no caminho indicado. Exclua do bloco a instrução de salvar o briefing e o destino desse salvamento para evitar repetições ao retomar. Se faltar destino, proponha um nome e confirme antes de gravar. Não sobrescreva arquivos existentes sem autorização. Não salve segredos, logs brutos ou a conversa. Se não puder gravar, entregue o texto e informe a limitação. Isso não autoriza executar a tarefa descrita.

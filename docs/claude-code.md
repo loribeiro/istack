@@ -4,7 +4,7 @@ A partir da versão 0.4.0, a instalação de **istack@istack** inclui **pstack@i
 
 | Plugin | Conteúdo verificado no Claude Code 2.1.153 |
 |---|---|
-| `istack@istack` 0.7.0 | 14 skills com o prefixo `/istack:` |
+| `istack@istack` 0.8.0 | 14 skills com o prefixo `/istack:` |
 | `pstack@istack` 0.15.51 | 60 skills com o prefixo `/pstack:` e dois agentes |
 
 Nenhum dos dois declara hooks ou servidores MCP nesta revisão. A dependência usa o espelho citado acima. Se já instalou outra distribuição do pstack, verifique possíveis duplicações do prefixo `/pstack:` em `/plugin`.
@@ -57,6 +57,10 @@ claude plugin details istack@istack
 claude plugin details pstack@istack
 ```
 
+### Como o catálogo funciona
+
+O comando `claude plugin details istack@istack` deve listar 14 skills. A seleção automática fica com `/istack:help` e `/istack:impact-mode`. A linha Skills de `/context` mostra essas duas entradas do istack. As demais estão disponíveis por comando, como `/istack:diagnose-system`. O impact-mode lê somente os guias de que precisa para o trabalho. Veja a [medição de contexto](context.md).
+
 ### Escolha uma skill com a ajuda
 
 Abra `/istack:help` sem argumentos para ver como começar. Você também pode pedir o catálogo, comparar comandos ou explicar uma decisão.
@@ -70,7 +74,7 @@ Abra `/istack:help` sem argumentos para ver como começar. Você também pode pe
 
 ### Refine um problema com o help
 
-Na versão 0.7.0, a ajuda combina entrevista, refinamento e seleção de um comando. O catálogo e as comparações continuam disponíveis diretamente. O bloco para copiar conserva o pedido original e distingue as respostas da entrevista. Trechos sensíveis são omitidos. A ajuda termina antes da execução.
+Na versão 0.8.0, a ajuda combina entrevista, refinamento e seleção de um comando. O catálogo e as comparações continuam disponíveis diretamente. O bloco para copiar conserva o pedido original e distingue as respostas da entrevista. Trechos sensíveis são omitidos. A ajuda termina antes da execução.
 
 - **Adaptativo** é o padrão. Se uma resposta puder mudar a abordagem, o help pergunta uma coisa por vez. Um pedido suficientemente claro já recebe o comando.
 - **Quick** pula a entrevista. As dúvidas relevantes permanecem explícitas no prompt.
@@ -96,6 +100,16 @@ Ainda não sabemos se houve prejuízo relevante. Justifique sua recomendação.
 ```
 
 O impact-mode decide qual evidência buscar e como verificar a premissa. Se a pessoa solicitar uma técnica específica, por exemplo “compare por simulação”, o help preserva esse requisito. Uma pergunta como “será que precisamos simular?” deixa a escolha em aberto. Veja [as conversas de exemplo](../skills/help/references/examples.md).
+
+### Continue em outra sessão
+
+Copie o bloco da ajuda para uma sessão nova quando preferir deixar a entrevista para trás. Para guardar um arquivo, indique um destino livre no seu projeto.
+
+```text
+/istack:help quick A fila de CI dobrou. Vale aumentar a capacidade? Apenas análise. Salve o briefing em decisao-ci.md para outra sessão.
+```
+
+O salvamento é opcional. Na nova sessão, cole o bloco ou indique o arquivo com `/istack:impact-mode Leia decisao-ci.md e respeite o escopo descrito.` Em análises já iniciadas, peça ao impact-mode um resumo para retomada com versão e localização das evidências.
 
 ### Comece uma análise
 

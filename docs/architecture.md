@@ -25,9 +25,15 @@ O [checkout analisado](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb1
 4. **Portabilidade.** Links relativos mantêm as especialidades juntas. O pstack pode depender de ferramentas do host, modelos, credenciais e recursos de outros plugins. Não instalar essas dependências implicitamente. Na ausência de suporte, registrar a limitação e seguir com o trabalho local permitido.
 5. **Sem fork inicial.** Avaliar um fork apenas se a integração exigir mudanças internas impossíveis de acomodar no adaptador. Manter a licença e a autoria do projeto original em qualquer redistribuição futura. Nenhuma cópia do pstack é distribuída aqui.
 
+## Descoberta e execução
+
+Na versão 0.8.0, `help` e `impact-mode` mantêm descoberta automática. Cada uma das outras 12 pastas contém uma entrada manual em `SKILL.md` com `disable-model-invocation: true` e a política equivalente do Codex em `agents/openai.yaml`. O arquivo `guide.md` na mesma pasta concentra a lógica compartilhada. Tanto a entrada manual quanto o roteador consultam esse guia. Os caminhos dos recursos dentro dele são relativos à pasta da especialidade.
+
+O roteador reduz dados na origem, reaproveita evidências e avalia o custo de iniciar agentes. O [guia de orquestração](../skills/optimize-orchestration/guide.md) detalha o critério de delegação. Os [limites de contexto](context.md) cobrem o índice, os caminhos simples de ajuda e as instruções de cada componente.
+
 ## Como o help prepara uma tarefa
 
-Desde a versão 0.6.0, [help](../skills/help/SKILL.md) seleciona referências sob demanda. A [entrevista](../skills/help/references/grill.md) identifica decisões em aberto. A partir da versão 0.7.0, o [refinamento](../skills/help/references/sharpen.md) preserva o pedido original, os esclarecimentos e os limites aceitos. Hipóteses do usuário continuam em avaliação. Uma técnica exigida pelo usuário continua obrigatória. O [mapa](../skills/help/references/routing.md) escolhe a entrada para o [prompt final](../skills/help/references/prompt.md). A conversa guarda as respostas. O plugin não adiciona armazenamento, hooks ou comandos públicos.
+Desde a versão 0.6.0, [help](../skills/help/SKILL.md) seleciona referências sob demanda. A [entrevista](../skills/help/references/grill.md) identifica decisões em aberto. A partir da versão 0.7.0, o [refinamento](../skills/help/references/sharpen.md) preserva o pedido original, os esclarecimentos e os limites aceitos. Hipóteses do usuário continuam em avaliação. Uma técnica exigida pelo usuário continua obrigatória. O [mapa](../skills/help/references/routing.md) escolhe a entrada para o [prompt final](../skills/help/references/prompt.md). A conversa guarda as respostas. A partir de 0.8.0, o caminho simples usa as instruções da entrada. O mapa, a entrevista e as referências de refinamento e entrega são consultados conforme o caso. O bloco pode ser salvo a pedido da pessoa, sem histórico automático ou hooks.
 
 O [impact-mode](../skills/impact-mode/SKILL.md) confere se a formulação alterou a intenção. Antes de escolher fontes e métodos, verifica se a mudança observada representa perda e se a intervenção proposta pode afetar o resultado. Pode encerrar a investigação quando houver evidência suficiente para manter a situação atual. Para uma tarefa já decidida, segue o escopo acordado.
 

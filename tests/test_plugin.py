@@ -87,6 +87,34 @@ class ClaudePlugin(unittest.TestCase):
                 self.assertIn(request, block)
                 self.assertEqual(block.count(request), 1)
 
+    def test_only_two_implicit_skills_on_both_hosts(self):
+        for entry in ROOT.glob("skills/*/SKILL.md"):
+            manual = entry.parent.name not in {"help", "impact-mode"}
+            meta = entry.read_text().split("---", 2)[1].splitlines()
+            self.assertEqual("disable-model-invocation: true" in meta, manual, entry)
+            policy = entry.parent / "agents/openai.yaml"
+            if manual:
+                self.assertEqual(policy.read_text().splitlines(),
+                                 ["policy:", "  allow_implicit_invocation: false"])
+            else:
+                self.assertFalse(policy.exists(), entry)
+
+    def test_manual_and_routed_work_share_the_same_guide(self):
+        skills = ROOT / "skills"
+        router = skills / "impact-mode/SKILL.md"
+        guides = [(router.parent / link).resolve() for link in
+                  re.findall(r"\]\(([^)]+/guide\.md)\)", router.read_text())]
+        expected = []
+        for entry in skills.glob("*/SKILL.md"):
+            if entry.parent.name in {"help", "impact-mode"}:
+                continue
+            guide = entry.with_name("guide.md")
+            self.assertIn("](guide.md)", entry.read_text())
+            self.assertTrue(guide.read_text().strip(), guide)
+            expected.append(guide.resolve())
+        self.assertCountEqual(guides, expected)
+        self.assertNotIn("/SKILL.md", router.read_text())
+
     def test_portable_skill_tree(self):
         files = list((ROOT / "skills").glob("*/SKILL.md"))
         self.assertEqual(len(files), 14)

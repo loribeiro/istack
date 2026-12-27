@@ -1,0 +1,60 @@
+# Uso de contexto no istack 0.8.0
+
+A sessão começa com duas entradas do istack disponíveis para seleção automática, `help` e `impact-mode`. Todos os 14 comandos continuam disponíveis por nome. A dependência `pstack@istack` permanece na revisão fixada.
+
+## Catálogo inicial do Claude Code
+
+O teste usou perfis descartáveis no Claude Code 2.1.153 com Sonnet e janela de 200 mil tokens. O comando local `/context` estima o tamanho do catálogo em uma sessão vazia. A linha Skills inclui também os comandos nativos do cliente.
+
+| Configuração | Tokens na linha Skills |
+|---|---:|
+| Só comandos nativos | 862 |
+| Nativos e pstack 0.15.51 | 936 |
+| Nativos, pstack e istack 0.7.0 | ~1.600 |
+| Nativos, pstack e istack 0.8.0 | 970 |
+
+Na versão 0.8.0, a diferença de 970 menos 936 é **34 tokens**. Na 0.7.0, o cliente arredondou o total e as estimativas individuais das 14 skills somaram cerca de 700. A redução aproximada de 95% se refere à contribuição inicial do istack nessa categoria. Outros modelos, versões e plugins podem alterar a estimativa. A projeção de `claude plugin details` também inclui descrições de comandos manuais nesta versão do cliente.
+
+## Tamanho das instruções por caminho
+
+Para comparar versões usamos o mesmo tokenizador em ambas, `o200k_base` com tiktoken 0.12.0. Os valores são comprimentos dos textos especificados, distintos das estimativas do cliente. Cada arquivo é contado uma vez. Histórico, mensagens, resultados de ferramentas, chamadas de modelos e cache ficam fora da conta.
+
+| Caminho | 0.7.0 | 0.8.0 | Limite no CI |
+|---|---:|---:|---:|
+| Nomes e descrições de descoberta automática | 585 | 35 | 100 |
+| Corpo do help | 560 | 316 | 350 |
+| Quick simples, até o comando | 2.213 | 316 | 500 |
+| Adaptativo simples com entrevista | 2.965 | 631 | 1.200 |
+| Corpo do impact-mode | 1.117 | 584 | 800 |
+| Maior especialidade por comando | 652 | 682 | 750 |
+| Maior referência individual | 1.136 | 1.136 | 1.200 |
+
+Os caminhos se sobrepõem. O quick simples de 0.7.0 incluía refinamento, mapa e formato de entrega. Na 0.8.0 o help resolve a decisão aberta diretamente. O adaptativo da tabela lê também a entrevista. Se precisar do mapa para outra rota, a ajuda lê mais 428 tokens. Exemplos, contradições e salvamento podem exigir outras leituras. O CI compara caminhos definidos no script, sem observar as escolhas de um modelo em tempo real.
+
+Cada especialidade manual passou a ter uma instrução de entrada de 30 tokens e uma leitura do guia compartilhado. A leitura por ferramenta tem custo adicional variável. No impact-mode, a mesma especialidade usa diretamente o guia. A orquestração também ganhou critérios para limitar o custo de agentes e de revisão. Leituras condicionais e tarefas com mais de uma especialidade podem custar mais que os valores da tabela.
+
+## Decisões e testes
+
+Em simulações independentes com agentes do Codex, o quick simples usou só a entrada de ajuda. Pedidos ambíguos abriram a entrevista e pedidos específicos de simulação e TDD consultaram o mapa. O impact-mode manteve as três decisões dos [casos de referência](../evals/intent/cases.json). Recomendou adiar a compra de executores diante de uma mudança no contador, preservar o relatório fora do caminho crítico e vetar a ampliação do cache com piora regional.
+
+Os exemplos cobrem regressões conhecidas. O teste de instalação no Claude Code confere descoberta e pacote sem executar inferência. Para avaliar economia em tarefas reais, compare também tokens de entradas e saídas, leituras de ferramentas, cache, tempo e acerto final em amostras equivalentes. Delegar pode aliviar a conversa principal e aumentar o consumo total.
+
+## Reproduzir
+
+A suíte local requer Python 3.10+ e Git. Para a medição estática instale tiktoken em um ambiente de desenvolvimento. O tokenizador baixa seu vocabulário no primeiro uso. O plugin não depende dele.
+
+```sh
+python3 -m unittest discover -s tests
+python3 -m pip install tiktoken==0.12.0
+python3 tools/context_budget.py --base 937335f
+```
+
+Sem `--base`, o script verifica apenas a árvore de trabalho. No [GitHub Actions](../.github/workflows/context.yml), a tabela do resumo compara o commit anterior da main ou a base do pull request. Exceder um limite faz o teste falhar. Antes de mudar uma leitura obrigatória, ajuste os caminhos de referência e repita os casos de comportamento.
+
+Com Claude Code 2.1.153 instalado e acesso ao GitHub, valide também o perfil descartável. Adicione arquivos novos ao índice do Git antes do teste.
+
+```sh
+python3 tools/check_claude.py --context
+```
+
+O teste mantém o pstack ligado, mede o catálogo com o istack desligado e ligado e confere os dois nomes automáticos. O comando local usa um endpoint inativo e não depende de uma conta do Claude. Se outra versão do cliente mudar o formato ou arredondar os números, confira manualmente a linha Skills de `/context`.
