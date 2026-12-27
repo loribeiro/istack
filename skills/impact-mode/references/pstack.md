@@ -1,53 +1,26 @@
 # Integração com o pstack
 
-## Claude Code
+Escolha a menor rota que resolva a incerteza atual. No Claude Code, use a ferramenta Skill com o nome qualificado sem barra, como `pstack:statechart`. Para a pessoa, escreva `/pstack:statechart`. Use somente a distribuição do istack ou outra instalação explicitamente escolhida. Se a ferramenta recusar, faltar a skill ou houver conflito entre versões, indique o comando manual e prossiga com o que puder verificar diretamente. Não leia o cache para contornar uma recusa.
 
-O marketplace do istack instala `pstack@istack` como dependência. Use o prefixo `/pstack:` e dispense um checkout manual. Se houver dúvida sobre a instalação, confira `claude plugin list --json` e procure os dois IDs habilitados, sem erros, no mesmo escopo.
-
-As rotas abaixo exigem invocação pelo usuário na revisão fixada. Se uma delas ajudar, ofereça um comando pronto para colar, preenchido com os dados da entrada. Escolha uma única rota. Continue o trabalho autorizado que puder fazer diretamente. Não acione por conta própria uma skill manual, não contorne a restrição lendo seu arquivo no cache e não atribua ao pstack uma tarefa ainda não executada.
-
-| Necessidade | Comando para o usuário |
+| Necessidade | Rota automática |
 |---|---|
-| Entender a origem de uma decisão ou explicar código | `/pstack:why` ou `/pstack:how` |
-| Encontrar termos em outros domínios | `/pstack:reframe` |
-| Comparar desenhos de implementação | `/pstack:architect` |
-| Revisar uma medição de desempenho | `/pstack:benchmark-checklist` |
-| Criar ou manter uma verificação formal | `/pstack:create-formal-verification-skill` ou `/pstack:maintain-formal-verification-skill` |
-| Implementar com teste primeiro | `/pstack:tdd` |
-| Conduzir o fluxo completo quando solicitado | `/pstack:poteto-mode` |
+| Entender o funcionamento do código | /pstack:how |
+| Recuperar a motivação no histórico | /pstack:why |
+| Encontrar termos e analogias | /pstack:reframe |
+| Comparar desenhos antes de implementar | /pstack:architect |
+| Revisar uma medição de desempenho | /pstack:benchmark-checklist |
+| Reproduzir um defeito com teste local ou TDD solicitado | /pstack:tdd |
+| Criar verificação formal ligada ao código | /pstack:create-formal-verification-skill |
+| Reconciliar modelo e código após mudanças | /pstack:maintain-formal-verification-skill |
+| Verificar modelo existente com TLC e visualizar contraexemplo | /pstack:statechart |
+| Coordenar implementação complexa autorizada | /pstack:poteto-mode |
 
-Exemplo de passagem para uma análise sem mudanças:
+## Escopo e retorno
 
-```text
-/pstack:benchmark-checklist Revise o ensaio de CI descrito acima. Compare o p95 da fila com a mesma carga e cache. Identifique o que invalida a comparação. Apenas análise, sem editar arquivos nem abrir PR.
-```
+Transfira objetivo, critério verificável, evidência esperada, versão, fatos conhecidos e limites explícitos. Preserve métodos exigidos. Deixe o poteto-mode escolher o playbook. Evite recursão, repetição de trabalho e outra delegação sem necessidade. Iniciar uma skill não autoriza instalar ferramentas, criar agentes, editar, publicar, abrir PR, fazer merge ou deploy. Respeite o escopo original em cada etapa. Em análise somente, dispense rotas que exigem mudanças. Não transforme propostas em ações.
 
-Quando o usuário trouxer o resultado, retome a decisão em `/istack:verify-impact` se houver medição de efeito. Se faltar evidência, especifique o menor teste necessário.
+Confira a saída real e registre alterações, comandos, resultados, limites e lacunas. Se a versão mudar, reavalie a cobertura. Um teste aprovado demonstra comportamento no cenário testado. Para avaliar efeito em produção, retome o guia de verify-impact quando houver medições. Se a hipótese falhar, volte ao diagnóstico.
 
-## Codex e outros ambientes com checkout opcional
+## Codex
 
-Quando houver integração, procure o diretório pstack ao lado do repositório istack ou no caminho indicado pelo operador. A partir do diretório real desta referência, a raiz do istack fica três níveis acima. Rode `python3 tools/setup.py --check-pstack CAMINHO` nessa raiz. A checagem imprime a pasta verificada. Só consulte o checkout aprovado nessa execução. Se faltar ou divergir, explique a lacuna e use a rota local.
-
-## Entrada comum aos dois ambientes
-
-Transfira objetivo sem solução embutida, versão de partida, restrições, autorização, contraexemplo, teste de aceite e limite de dano. Se o pedido é uma recomendação, preserve o modo de leitura. Se a decisão ainda está em aberto, um PR seria prematuro.
-
-## Consulta local fora do Claude Code
-
-Consulte no checkout os arquivos correspondentes ao trabalho atual. O pstack é um conjunto de instruções lidas pelo agente, sem processo residente. Respeite a política de invocação de cada ambiente.
-
-| Necessidade | Arquivo relativo a skills/ |
-|---|---|
-| Histórico | why/SKILL.md |
-| Explicação do código | poteto-mode/playbooks/investigation.md |
-| Alternativas de desempenho | poteto-mode/playbooks/perf-issue.md e benchmark-checklist/SKILL.md |
-| Otimização iterativa após validar a métrica | poteto-mode/playbooks/hillclimb.md |
-| Mudança de comportamento ou correção | poteto-mode/playbooks/feature.md ou poteto-mode/playbooks/bug-fix.md |
-| Propriedade ligada ao código | create-formal-verification-skill/SKILL.md |
-| Avaliação de prompts | poteto-mode/playbooks/eval.md |
-
-Quando o usuário escolher o modo completo, use poteto-mode/SKILL.md como entrada se o ambiente o oferecer. Caso contrário, use as referências compatíveis com o escopo. Não trate exemplos de automação, envio, PR, merge ou delegação como autorização. A revisão de uma proposta não libera efeitos externos. A restrição do ambiente ou do usuário prevalece.
-
-## Retorno
-
-Exija versão, alterações ou achados, evidência reproduzível, falhas e lacunas. Se a versão mudar, reavalie o que a evidência cobre. Em modo local, faça a menor mudança autorizada, teste o comportamento e relate os limites sem atribuir a execução ao pstack. Uma entrega verificada ainda precisa de medição de impacto para justificar expansão.
+Com as skills distribuídas instaladas, use o nome local sem prefixo, como `$statechart`. Respeite a política do ambiente. Sem instalação, ofereça a rota manual ou uma verificação local autorizada e explicite o que ficou sem execução.

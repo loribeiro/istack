@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-LIMITS = {"catalog": 100, "help": 350, "help.quick": 500,
+LIMITS = {"catalog.combined": 1000, "catalog": 100, "help": 350, "help.quick": 500,
           "help.adaptive": 1200, "impact-mode": 800}
 SPECIALTY = 750
 REFERENCE = 1200
@@ -90,6 +90,13 @@ def main():
         return len(encoder.encode_ordinary(text))
 
     current = measure(read_skills(), count)
+    bundled = []
+    for file in sorted((ROOT / "vendor/pstack/skills").glob("*/SKILL.md")):
+        meta = file.read_text().split("---\n", 2)[1].splitlines()
+        if "disable-model-invocation: true" not in meta:
+            description = next(line.split(": ", 1)[1] for line in meta if line.startswith("description: "))
+            bundled.append(f"/pstack:{file.parent.name} - " + description.strip('"'))
+    current["catalog.combined"] = current["catalog"] + count("\n".join(bundled))
     previous = {}
     if args.base and not re.fullmatch("0+", args.base):
         before = read_skills(args.base)

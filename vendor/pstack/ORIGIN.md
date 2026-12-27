@@ -1,0 +1,1 @@
+Based on [backnotprop/pstack 0.15.51](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7). See LICENSE. Generated with tools/sync_pstack.py. The Claude manifest, selected descriptions and invocation policies differ from upstream.

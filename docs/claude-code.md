@@ -1,11 +1,11 @@
 # istack no Claude Code
 
-A partir da versão 0.4.0, a instalação de **istack@istack** inclui **pstack@istack**. O marketplace público declara a dependência e aponta para o [commit revisado de backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7). O Claude Code baixa o repositório público e registra os dois plugins separadamente. Mantenha ambos habilitados no mesmo escopo. Dispense o clone manual do pstack e o cadastro de um segundo marketplace.
+O marketplace do istack 0.9.0 instala dois plugins do mesmo repositório. O pstack é uma [distribuição adaptada](../vendor/pstack/ORIGIN.md) do upstream 0.15.51. Mantenha ambos habilitados no mesmo escopo.
 
 | Plugin | Conteúdo verificado no Claude Code 2.1.153 |
 |---|---|
-| `istack@istack` 0.8.0 | 14 skills com o prefixo `/istack:` |
-| `pstack@istack` 0.15.51 | 60 skills com o prefixo `/pstack:` e dois agentes |
+| `istack@istack` 0.9.0 | 14 skills com o prefixo `/istack:` |
+| `pstack@istack` 0.15.52-istack.1 | 60 skills com o prefixo `/pstack:` e dois agentes |
 
 Nenhum dos dois declara hooks ou servidores MCP nesta revisão. A dependência usa o espelho citado acima. Se já instalou outra distribuição do pstack, verifique possíveis duplicações do prefixo `/pstack:` em `/plugin`.
 
@@ -128,11 +128,13 @@ Para usar diretamente uma especialidade, experimente um dos pedidos abaixo.
 /istack:design-experiment Como testar dois agendadores se ambos usam a mesma frota e o mesmo cache?
 ```
 
-O [índice de especialidades](../README.md#qual-caminho-usar) descreve os outros comandos. Python 3.10+ é necessário para os utilitários locais e os testes. A pesquisa de fontes públicas depende das ferramentas e permissões da sessão. O [adaptador](../skills/impact-mode/references/pstack.md) prepara uma sugestão de comando quando a tarefa pede uma especialidade do pstack.
+O [índice de especialidades](../README.md#qual-caminho-usar) descreve os outros comandos. Python 3.10+ é necessário para os utilitários locais e os testes. A pesquisa de fontes públicas depende das ferramentas e permissões da sessão. O [adaptador](../skills/impact-mode/references/pstack.md) seleciona uma rota quando a tarefa pede uma especialidade do pstack.
 
 ### Como passar uma tarefa ao pstack
 
-Na revisão fixada, 59 skills do pstack usam `disable-model-invocation: true`. Você escolhe quando executá-las. A exceção é `setup-pstack`, que configura modelos e pode gravar regras pessoais. A instalação dispensa essa configuração.
+A política libera dez rotas do [adaptador](../skills/impact-mode/references/pstack.md) além de setup-pstack. As outras 49 continuam manuais, incluindo swarm e arena. O help apenas orienta. O impact-mode pode chamar as rotas liberadas. Essa seleção também fica disponível fora do impact-mode. Restrições de ferramentas e autorização continuam valendo.
+
+Para criar uma verificação local, peça explicitamente a criação e indique a propriedade. Para verificar um modelo existente use statechart. O primeiro uso pode exigir Java, TLC e mise. Veja o [teste reproduzível](../experiments/pstack/README.md).
 
 Por exemplo, após definir um experimento, use na mesma conversa:
 
@@ -149,11 +151,11 @@ Para um marketplace cadastrado a partir de um clone local, atualize esse clone a
 ```sh
 claude plugin marketplace update istack
 claude plugin update istack@istack
-claude plugin install istack@istack
+claude plugin update pstack@istack
 claude plugin list --json
 ```
 
-Na migração de 0.3.0 para 0.4.0 com Claude Code 2.1.153, `update` atualizou o istack sem buscar a nova dependência. Repetir `install` resolveu a pendência. Use o escopo original em todos os comandos. Reabra a sessão ou execute `/reload-plugins`.
+Na migração de 0.8.0, atualize também o pstack para receber a política local. Se estiver ausente, reinstale istack@istack. Use o escopo original em todos os comandos. Reabra a sessão ou execute `/reload-plugins`.
 
 Para remover os dois plugins e o catálogo de usuário, execute na ordem abaixo. Para uma instalação local, acrescente `--scope local` aos dois comandos dentro do projeto.
 
@@ -168,13 +170,13 @@ Se você já criou links manuais em `~/.claude/skills/`, pode ver tanto `/impact
 
 ## Desenvolvimento
 
-Se já tiver um checkout do pstack na revisão indicada, teste os dois diretórios com `claude --plugin-dir "$PWD" --plugin-dir "$PWD/../pstack"` na raiz do istack. Para validar o pacote em um clone com Git, Python 3.10+ e Claude Code, execute:
+Para validar o pacote em um clone com Git, Python 3.10+ e Claude Code, execute:
 
 ```sh
 python3 -m unittest discover -s tests
-python3 tools/check_claude.py
+python3 tools/check_claude.py --context
 ```
 
-O segundo comando prepara um diretório temporário com os caminhos rastreados pelo Git, valida os dois manifestos em modo estrito, instala apenas pelo comando do istack, baixa o pstack do GitHub, confere o commit instalado, as regras de invocação, o inventário e os recursos e remove a instalação. Não faz chamadas a modelos. Use `git add` nos novos arquivos antes de validar. A versão fica em [plugin.json](../.claude-plugin/plugin.json). Incremente-a a cada versão distribuída para atualizar o cache dos clientes. O [marketplace](../.claude-plugin/marketplace.json) aponta para a raiz e usa a versão do plugin.
+O segundo comando prepara um diretório temporário com os caminhos rastreados pelo Git, valida os dois manifestos em modo estrito, instala apenas pelo comando do istack, confere a cópia incorporada, as regras de invocação, o inventário e os recursos e remove a instalação. Não faz chamadas a modelos. Use `git add` nos novos arquivos antes de validar. A versão fica em [plugin.json](../.claude-plugin/plugin.json). Incremente-a a cada versão distribuída para atualizar o cache dos clientes. O [marketplace](../.claude-plugin/marketplace.json) aponta para a raiz e usa a versão do plugin.
 
 Documentação oficial do Claude Code sobre [instalação](https://code.claude.com/docs/en/plugins/install), [catálogos](https://code.claude.com/docs/en/plugins/create-marketplace), [dependências](https://code.claude.com/docs/en/plugins/dependencies) e [manifestos](https://code.claude.com/docs/en/plugins/manifest-reference).

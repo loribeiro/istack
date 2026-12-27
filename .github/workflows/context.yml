@@ -28,3 +28,22 @@ jobs:
         run: |
           python -m pip install tiktoken==0.12.0
           python tools/context_budget.py --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Conferir cópia do pstack
+        shell: bash
+        run: |
+          pin=$(cat integrations/pstack/version.lock)
+          [[ "$pin" =~ ^[a-f0-9]{40}$ ]]
+          git init -q "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" fetch --depth 1 https://github.com/backnotprop/pstack.git "$pin"
+          python tools/sync_pstack.py "$RUNNER_TEMP/upstream" --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verificar contraexemplo e correção com TLC
+        shell: bash
+        run: |
+          export TLA2TOOLS="$RUNNER_TEMP/tla2tools.jar"
+          export JAVA="$JAVA_HOME_17_X64/bin/java"
+          curl --retry 3 -fsSL https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$TLA2TOOLS"
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $TLA2TOOLS" | sha256sum -c -
+          python experiments/pstack/check_tlc.py

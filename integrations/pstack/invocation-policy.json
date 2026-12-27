@@ -1,0 +1,15 @@
+{
+  "version": "0.15.52-istack.1",
+  "skills": {
+    "create-formal-verification-skill": "Create a project verification skill for a critical invariant. Use TLA+ for interleavings.",
+    "maintain-formal-verification-skill": "Update existing formal verification after code changes and distinguish model drift from bugs.",
+    "statechart": "Check TLA+ with TLC or inspect Lean 4 proofs and visualize paths in Mermaid.",
+    "architect": "Compare designs and define module boundaries before nontrivial implementation.",
+    "tdd": "Use for requested TDD or a bug with a cheap local regression test.",
+    "benchmark-checklist": "Validate a benchmark before acting on performance claims.",
+    "reframe": "Find expert terminology and analogues across domains.",
+    "why": "Trace design rationale through commits and discussions.",
+    "how": "Explain code paths and subsystem behavior.",
+    "poteto-mode": "Coordinate complex engineering work when execution is authorized or pstack explicitly requested."
+  }
+}

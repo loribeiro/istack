@@ -1,4 +1,11 @@
-# Uso de contexto no istack 0.8.0
+# Uso de contexto no istack 0.9.0
+
+O Claude Code 2.1.153 mostrou 862 tokens em Skills sem plugins e 1,2 mil com os dois plugins instalados. O aumento estimado de 338 tokens é arredondado. Os 13 nomes automáticos são dois do istack e onze do pstack. O limite conjunto é de 1.000 tokens adicionais. O CI estima o catálogo em o200k_base. A validação local com `python3 tools/check_claude.py --context` confere o catálogo no cliente. A execução das skills e das ferramentas tem custos adicionais.
+
+Os dados a seguir registram a versão anterior. Para comparar a árvore atual com a 0.8.0, use `python3 tools/context_budget.py --base dd941a4`.
+
+## Histórico da versão 0.8.0
+
 
 A sessão começa com duas entradas do istack disponíveis para seleção automática, `help` e `impact-mode`. Todos os 14 comandos continuam disponíveis por nome. A dependência `pstack@istack` permanece na revisão fixada.
 

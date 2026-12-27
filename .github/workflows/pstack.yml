@@ -1,0 +1,45 @@
+name: Revisar pstack
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 12 * * 1'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comparar com o espelho e preparar atualização
+        id: diff
+        shell: bash
+        run: |
+          upstream="$RUNNER_TEMP/upstream"
+          git clone --depth 1 --no-checkout https://github.com/backnotprop/pstack.git "$upstream"
+          pin=$(git -C "$upstream" rev-parse HEAD)
+          if [[ "$pin" == "$(cat integrations/pstack/version.lock)" ]]; then
+            echo "Revisão já incorporada." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "Revisar https://github.com/backnotprop/pstack/commit/$pin antes de aplicar o patch e incrementar as versões." >> "$GITHUB_STEP_SUMMARY"
+          echo "$pin" > integrations/pstack/version.lock
+          python tools/sync_pstack.py "$upstream"
+          python tools/sync_pstack.py "$upstream" --check
+          git add -f vendor/pstack integrations/pstack/version.lock
+          python -m unittest discover -s tests
+          python -m pip install tiktoken==0.12.0
+          python tools/context_budget.py --base HEAD >> "$GITHUB_STEP_SUMMARY"
+          git diff --cached --binary > "$RUNNER_TEMP/pstack.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          name: pstack-review
+          path: ${{ runner.temp }}/pstack.patch
+          retention-days: 14

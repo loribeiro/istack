@@ -17,11 +17,7 @@
     },
     {
       "name": "pstack",
-      "source": {
-        "source": "github",
-        "repo": "backnotprop/pstack",
-        "sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7"
-      },
+      "source": "./vendor/pstack",
       "description": "Skills e agentes de engenharia do pstack, mantidos por terceiros. Comece com /pstack:poteto-mode."
     }
   ]

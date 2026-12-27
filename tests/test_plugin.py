@@ -29,9 +29,36 @@ class ClaudePlugin(unittest.TestCase):
         self.assertEqual(plugins["istack"]["dependencies"], manifest["dependencies"])
         pin = (ROOT / "integrations/pstack/version.lock").read_text().strip()
         self.assertRegex(pin, r"^[a-f0-9]{40}$")
-        self.assertEqual(plugins["pstack"]["source"], {
-            "source": "github", "repo": "backnotprop/pstack", "sha": pin
-        })
+        self.assertEqual(plugins["pstack"]["source"], "./vendor/pstack")
+        self.assertIn(pin, (ROOT / "vendor/pstack/ORIGIN.md").read_text())
+        self.assertIn("Lauren Tan", (ROOT / "vendor/pstack/LICENSE").read_text())
+
+    def test_selective_policy_and_adapter(self):
+        from tools.sync_pstack import DEST, POLICY
+        selected = set(POLICY["skills"])
+        self.assertEqual(selected, set("create-formal-verification-skill maintain-formal-verification-skill statechart architect tdd benchmark-checklist reframe why how poteto-mode".split()))
+        adapter = (ROOT / "skills/impact-mode/references/pstack.md").read_text()
+        self.assertEqual(set(re.findall(r"/pstack:([a-z-]+)", adapter)), selected)
+        self.assertEqual(json.loads((DEST / ".claude-plugin/plugin.json").read_text())["version"], POLICY["version"])
+        files = list(DEST.glob("skills/*/SKILL.md"))
+        self.assertEqual(len(files), 60)
+        for file in files:
+            name = file.parent.name
+            meta = file.read_text().split("---", 2)[1]
+            manual = name not in selected | {"setup-pstack"}
+            self.assertEqual("disable-model-invocation: true" in meta, manual, name)
+            if name != "setup-pstack":
+                policy = (file.parent / "agents/openai.yaml").read_text()
+                self.assertIn("allow_implicit_invocation: " + str(not manual).lower(), policy)
+            if name in selected:
+                self.assertIn(POLICY["skills"][name], meta)
+
+    def test_codex_bundle(self):
+        import tempfile
+        from tools.setup import install
+        with tempfile.TemporaryDirectory() as project:
+            self.assertEqual(install(project, with_pstack=True), 74)
+            self.assertEqual(install(project, with_pstack=True), 0)
 
     def test_help_references_are_reachable_from_entrypoint(self):
         folder = ROOT / "skills/help"

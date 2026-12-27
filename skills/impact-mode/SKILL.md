@@ -17,7 +17,7 @@ Consulte apenas os guias que resolvem a incerteza atual, sem invocar comandos ma
 - Sintoma sem causa → [diagnóstico](../diagnose-system/guide.md). Busque uma observação independente que possa refutar a explicação favorita.
 - Estados ou políticas concorrentes → [abstração](../abstract-problem/guide.md). Para transferir mecanismos → [análogos](../research-analogues/guide.md). Para decisões quantitativas → [modelo](../mathematical-modeling/guide.md).
 - Garantias e concorrência → [contrato](../specify-behavior/guide.md). Intervenção incerta → [experimento](../design-experiment/guide.md) ou [simulação](../simulate/guide.md).
-- Implementação com pstack → [adaptador](references/pstack.md). Paralelismo → [orquestração](../optimize-orchestration/guide.md).
+- Para TLA+, revisão de medições, histórico, desenho ou implementação complexa autorizada, selecione e acione a skill pelo [adaptador](references/pstack.md). Paralelismo → [orquestração](../optimize-orchestration/guide.md).
 - Entrega observada → [impacto](../verify-impact/guide.md). Aprendizado reutilizável → [capitalizar](../capitalize/guide.md).
 
 ## Contexto e retorno

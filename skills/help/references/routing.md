@@ -17,4 +17,4 @@ Responda dúvidas diretamente, sem entrevista. Para o catálogo completo, inclua
 - Avaliar resultados observados → [verify-impact](../../verify-impact/SKILL.md)
 - Reutilizar aprendizados → [capitalize](../../capitalize/SKILL.md)
 
-Uma técnica citada como hipótese não determina a rota. Para uma escolha de implementação já tomada, no Claude Code sugira o comando manual pertinente, como `/pstack:tdd` para implementar com testes ou `/pstack:poteto-help` para explorar o pstack. Consulte o [adaptador](../../impact-mode/references/pstack.md) para outras rotas. No Codex, sem instalação externa confirmada, descreva a tarefa em linguagem natural.
+Uma técnica citada como hipótese não determina a rota. Para uma escolha de implementação já tomada, no Claude Code sugira o comando pertinente, como `/pstack:tdd` para implementar com testes ou `/pstack:poteto-help` para explorar o pstack. Para TLA+ ou TLC, consulte o [adaptador](../../impact-mode/references/pstack.md) e escolha entre criar, manter e verificar um modelo. No Codex, sem instalação confirmada, descreva a tarefa em linguagem natural.

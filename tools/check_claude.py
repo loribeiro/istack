@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-from setup import check_pstack
+from sync_pstack import POLICY, DEST
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,27 +24,30 @@ def check_catalog(cli, work, env):
     totals = []
     try:
         for enabled in (False, True):
-            settings["enabledPlugins"]["istack@istack"] = enabled
+            for name in ("istack", "pstack"):
+                settings["enabledPlugins"][name+"@istack"] = enabled
             config.write_text(json.dumps(settings))
             table = subprocess.check_output(
                 [cli, "-p", "--model", "sonnet", "--no-session-persistence", "/context"],
                 cwd=work, env=isolated, text=True, timeout=45)
             row = re.search(r"\| Skills \| ([0-9.,]+)(k?) \|", table)
-            if not row or "Plugin (pstack)" not in table:
+            if not row:
                 raise SystemExit("Formato de /context ou catálogo base incompatível.")
             names = set(re.findall(r"\| (\S+) \| Plugin \(istack\) \|", table))
             expected = {"impact-mode", "help"} if enabled else set()
             if names != expected:
                 raise SystemExit(f"Catálogo inesperado do istack: {sorted(names)}")
-            if row[2]:
-                raise SystemExit("Contagem arredondada no /context. Confira manualmente.")
-            totals.append(int(row[1].replace(",", "")))
+            deps = set(re.findall(r"\| (\S+) \| Plugin \(pstack\) \|", table))
+            if deps != (set(POLICY["skills"]) | {"setup-pstack"} if enabled else set()):
+                raise SystemExit(f"Catálogo inesperado do pstack: {sorted(deps)}")
+            totals.append((row[1]+row[2], int(float(row[1])*1000) if row[2] else int(row[1].replace(",", "")), 50 if row[2] else 0))
     finally:
         config.write_text(original)
-    delta = totals[1] - totals[0]
-    print(f"Skills com pstack: {totals[0]} · com ambos: {totals[1]} · istack: {delta}")
-    if not 0 < delta <= 100:
-        raise SystemExit("Diferença do catálogo fora do intervalo de 1 a 100 tokens.")
+    base, both = totals
+    delta = both[1] - base[1]
+    print(f"Skills nativas {base[0]} · com ambos {both[0]} · diferença estimada {delta}")
+    if delta <= 0 or delta + base[2] + both[2] > 1000:
+        raise SystemExit("Catálogo combinado acima do limite ou leitura inválida.")
 
 
 def check(work, *, context=False):
@@ -96,7 +99,11 @@ def check(work, *, context=False):
     dependency, dep_version = installed_plugin("pstack")
     if version != manifest["version"] or installed == dependency:
         raise SystemExit("Versão do istack ou diretório da dependência incorreto.")
-    check_pstack(dependency)
+    if dep_version != POLICY["version"]:
+        raise SystemExit(f"Versão inesperada {dep_version}")
+    for file in DEST.rglob("*"):
+        if file.is_file() and (dependency / file.relative_to(DEST)).read_bytes() != file.read_bytes():
+            raise SystemExit(f"Pacote divergente em {file}")
     for folder in ("skills", "tools", "integrations"):
         for file in (source / folder).rglob("*"):
             if file.is_file() and file.read_bytes() != (installed / file.relative_to(source)).read_bytes():
@@ -116,7 +123,7 @@ def check(work, *, context=False):
                 raise SystemExit(f"Comandos do adaptador divergentes: {commands - names}")
             manual = {f.parent.name for f in files
                       if "disable-model-invocation: true" in f.read_text().split("---", 2)[1]}
-            if manual != names - {"setup-pstack"}:
+            if manual != names - {"setup-pstack"} - set(POLICY["skills"]):
                 raise SystemExit("Revise as regras de invocação do pstack.")
         print(f"{name} {release} · {len(names)} skills reconhecidas.")
     if context:

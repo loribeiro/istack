@@ -21,9 +21,24 @@ O [checkout analisado](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb1
 
 1. **Rigor proporcional.** Uma edição local com teste claro não precisa de pesquisa. Uma escolha com efeitos compartilhados deve ter dono, critério de recuo e observação do efeito. A falta de um modelo formal não impede a correção de um erro trivial.
 2. **Um único registro.** A [ficha](../skills/impact-mode/references/decision.md) liga perda, mecanismo, propriedade, experimento e efeito. Cada skill pode devolver somente o trecho que mudou a escolha.
-3. **Dependência no Claude Code.** O manifesto e o catálogo declaram `dependencies: ["pstack"]`. O catálogo resolve o nome em `pstack@istack` e fornece repositório e commit. O Claude Code instala cada plugin em seu próprio diretório. O [adaptador](../skills/impact-mode/references/pstack.md) prepara a passagem de contexto para o usuário invocar a skill escolhida. No Codex, a integração é opcional. O script verifica o HEAD e alterações visíveis ao Git em skills e agents do checkout indicado.
+3. **Dependência local.** O marketplace instala vendor/pstack como pstack@istack. A [política](../integrations/pstack/invocation-policy.json) libera dez rotas. O [adaptador](../skills/impact-mode/references/pstack.md) escolhe a menor rota e delimita o trabalho.
 4. **Portabilidade.** Links relativos mantêm as especialidades juntas. O pstack pode depender de ferramentas do host, modelos, credenciais e recursos de outros plugins. Não instalar essas dependências implicitamente. Na ausência de suporte, registrar a limitação e seguir com o trabalho local permitido.
-5. **Sem fork inicial.** Avaliar um fork apenas se a integração exigir mudanças internas impossíveis de acomodar no adaptador. Manter a licença e a autoria do projeto original em qualquer redistribuição futura. Nenhuma cópia do pstack é distribuída aqui.
+5. **Distribuição reproduzível.** A licença MIT e a autoria ficam em vendor/pstack/LICENSE. O manifesto Claude tem versão própria. O plugin.json da raiz do pstack registra a versão upstream.
+
+## Atualizar a distribuição
+
+Trabalhe em uma árvore limpa. Atualize a revisão em integrations/pstack/version.lock e incremente a versão da política e a do istack. Revise as mudanças de permissões, agentes e scripts antes de executar a nova versão. Com um clone do backnotprop/pstack que contenha o commit, execute na raiz do istack.
+
+```sh
+python3 tools/sync_pstack.py ../pstack
+python3 tools/sync_pstack.py ../pstack --check
+git add -f vendor/pstack
+python3 -m unittest discover -s tests
+python3 tools/check_claude.py --context
+python3 experiments/pstack/probe.py
+```
+
+O CI reconstrói o pacote da revisão fixada e compara arquivos e bits de execução. A seleção de uma nova revisão exige revisão humana. Consulte os [testes de integração](../experiments/pstack/README.md).
 
 ## Descoberta e execução
 
@@ -46,3 +61,7 @@ Compare o checkout novo em uma pasta separada com a revisão de [version.lock](.
 ## Evidência e lacunas
 
 Os [testes locais](../tests/test_project.py) exercitam limites do simulador e do instalador. O [protocolo de avaliação](../evals/protocol.md) mede decisões observáveis. Faltam ensaios de transferência entre pessoas, estabilidade entre modelos, revisão cega com repetições e um caso autorizado de entrega ponta a ponta. Não extrapole os resultados sintéticos para serviços reais.
+
+## Revisão periódica
+
+Toda segunda-feira, o [workflow de atualização](../.github/workflows/pstack.yml) compara a revisão com o espelho e, se houver diferença compatível, prepara um patch após os testes estáticos. Ele tem acesso de leitura. Revise o artefato pstack-review antes de aplicar com git apply. Incremente as versões do istack e da distribuição, regenere a cópia em uma árvore limpa e execute os testes de integração antes do merge. Mudanças incompatíveis exigem revisão da política.

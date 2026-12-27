@@ -12,11 +12,17 @@ O istack é um plugin nativo com marketplace no próprio repositório público. 
 /reload-plugins
 ```
 
-O Claude Code instala também `pstack@istack` diretamente do [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7) na revisão fixada pelo catálogo. Os dois plugins precisam estar habilitados. Quem já tem uma versão anterior deve seguir a [atualização](docs/claude-code.md#atualização-e-remoção).
+Desde 0.9.0 o marketplace inclui a [distribuição local do pstack](vendor/pstack/ORIGIN.md), com 60 skills e dois agentes. Os dois plugins precisam estar habilitados. Quem já tem uma versão anterior deve seguir a [atualização](docs/claude-code.md#atualização-e-remoção).
 
 ### O que entra no contexto
 
-A partir da versão 0.8.0, apenas `help` e `impact-mode` ficam disponíveis para seleção automática. Chame as outras 12 especialidades pelo nome ou deixe o impact-mode consultar o guia relevante. Na instalação de teste, o catálogo do istack acrescentou cerca de **34 tokens** no Claude Code. Veja [medições, limites e custos das leituras](docs/context.md).
+O istack expõe automaticamente help e impact-mode. O pstack expõe setup-pstack e [dez capacidades selecionadas](integrations/pstack/invocation-policy.json). O catálogo conjunto acrescentou aproximadamente 338 tokens no teste com Claude Code 2.1.153. Veja as [medições](docs/context.md).
+
+Para um modelo existente, experimente no Claude Code com TLC disponível.
+
+```text
+/istack:impact-mode Verifique Reserva.tla com Reserva.cfg usando TLC. Mostre o menor contraexemplo em Mermaid se houver violação. Não altere o código nem instale ferramentas.
+```
 
 ### Da dúvida ao primeiro comando
 
@@ -34,7 +40,7 @@ Antes de perguntar, o help verifica [cinco pontos de intenção](skills/help/ref
 
 Para conhecer o catálogo, use `/istack:help Liste as skills`. No Codex, substitua `/istack:help` por `$help`. Veja [exemplos de conversa](skills/help/references/examples.md).
 
-Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para limitar a instalação ao projeto, verificar as 14 skills, atualizar ou remover o plugin. Quando fizer sentido, o istack sugere um comando como `/pstack:architect` para você executar na mesma conversa.
+Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para limitar a instalação ao projeto, verificar as 14 skills, atualizar ou remover o plugin. O impact-mode pode chamar as especialidades liberadas dentro do escopo autorizado.
 
 ## Codex e exemplos locais
 
@@ -82,15 +88,7 @@ O [caso de um executor de CI](examples/ci.md) percorre as quatro especialidades.
 
 ## Integração opcional no Codex
 
-No Claude Code, pule esta etapa. No Codex, o checkout de referência fica fora deste projeto. Se já existir, execute apenas a checagem. Para obter a revisão fixada em uma pasta irmã nova, execute a partir da raiz do istack.
-
-```sh
-git clone https://github.com/backnotprop/pstack.git ../pstack
-git -C ../pstack switch --detach "$(cat integrations/pstack/version.lock)"
-python3 tools/setup.py --check-pstack ../pstack
-```
-
-O comando de checagem não instala nem executa código do pstack. Em uma solicitação que precise dele, indique a pasta do checkout. Consulte a [arquitetura](docs/architecture.md) e o [contrato de integração](skills/impact-mode/references/pstack.md). O arquivo de distribuição contém só o istack.
+Para incluir as 60 skills locais do pstack no Codex, rode `python3 tools/setup.py --project . --with-pstack`. A instalação padrão mantém somente as 14 do istack. As ferramentas externas de verificação continuam separadas. Consulte a [arquitetura](docs/architecture.md) e o [adaptador](skills/impact-mode/references/pstack.md).
 
 ## Estado da validação
 
