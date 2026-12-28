@@ -145,7 +145,7 @@ As extensões da 0.14.0 preservam a leitura dos eventos v1. [Códigos aceitos](.
 
 O benchmark ativa ISTACK_EVAL=1 só no processo filho. Com monitoramento padrão ou detalhado, o hook Stop interpreta apenas a última linha no formato fechado ISTACK_EVAL profundidade saída entrega capacidade ação evidência. O registro contém códigos declarados pelo modelo. O texto da resposta fica no arquivo privado do experimento, não no log do hook. O instrumento pode influenciar o comportamento observado. Não habilite essa variável globalmente.
 
-### Turnos na RC2
+### Turnos na 0.14.0
 
 Eventos novos têm turn_id. A retomada explícita pelo executor vincula somente uma sessão inequívoca no mesmo diretório. Não agrupe consultas independentes. A chave de captura é por turno. Repetir uma captura no mesmo turno é idempotente. Os totais de uso somam medições disponíveis e omitem métricas ausentes em parte dos resultados. Os registros v1 anteriores continuam legíveis.
 

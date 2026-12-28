@@ -1,5 +1,7 @@
 # istack
 
+[Novidades da versão 0.14.0](CHANGELOG.md) · [Execução adaptativa](docs/adaptive-execution.md)
+
 Um conjunto de 18 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. Use **/istack:help** no Claude Code ou **$help** no Codex para escolher um comando. Para conduzir a análise, comece por **/istack:impact-mode** ou **$impact-mode**.
 
 ## Claude Code

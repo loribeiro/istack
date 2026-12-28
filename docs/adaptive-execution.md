@@ -1,4 +1,4 @@
-# Execução adaptativa · candidata 0.14.0 RC2
+# Execução adaptativa · 0.14.0
 
 O help responde quando a decisão já é segura. Para “O relatório não tem consumidores nem obrigação de retenção. Devo criar um dashboard?”, a resposta pode encerrar a tarefa. Um aprofundamento opcional fica em prosa. Quando outra capacidade é indispensável, a linha **Passagem necessária** precede o comando. O usuário decide se executa. Somente o executor experimental segue essa linha automaticamente, com Read e Skill.
 
@@ -19,7 +19,7 @@ Confira intenção, entrega, evidência disponível, capacidade necessária, ris
 
 Reavalie após evidência nova. Uma meta corrigida pode dispensar a compra de capacidade. Uma hipótese de concorrência pode exigir uma especificação. Quando a intervenção já estiver resolvida, não faça novo encaminhamento somente para registrar um resultado.
 
-## Validação antes de publicar
+## Protocolo de validação
 
 O protocolo usa Opus 5.6, cinco cenários, cinco grupos e três repetições. A–C usam os mesmos prompts, D começa pelo help e E pelo impact-mode. No caso de intenção existe um esclarecimento igual para todos que perguntarem. Há limite de três turnos. Uma passagem explícita de D abre sessão independente. Cada chamada inclui no máximo Read e Skill. Uma falha de ferramenta interrompe a rodada.
 

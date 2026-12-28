@@ -1,6 +1,6 @@
 # Parecer da RC2 · Opus 5.6
 
-Revisão 2f229f7. Manter candidata. As 95 sessões produziram 110 turnos. O painel consumiu US$ 4,9831 e a calibração US$ 1,2941. O custo total registrado foi US$ 6,2772. As 12 solicitações da ferramenta Skill retornaram sem erro. Carregamento não demonstra conclusão.
+Revisão 2f229f7. Parecer histórico anterior à publicação da 0.14.0. Ver [notas da versão](../CHANGELOG.md). As 95 sessões produziram 110 turnos. O painel consumiu US$ 4,9831 e a calibração US$ 1,2941. O custo total registrado foi US$ 6,2772. As 12 solicitações da ferramenta Skill retornaram sem erro. Carregamento não demonstra conclusão.
 
 | Grupo · 15 sessões por grupo | Tokens com cache | US$ | Mediana do fluxo |
 |---|---:|---:|---:|
