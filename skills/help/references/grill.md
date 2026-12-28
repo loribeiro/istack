@@ -8,7 +8,7 @@ Antes de refinar, rotear ou executar, confira o pedido, o histórico deste caso 
 4. Que limites, riscos e permissões valem?
 5. O que já está decidido? O que pode mudar?
 
-Não recite a lista. Compare respostas possíveis e comece pela bifurcação que mais mudaria o trabalho. Se a pessoa trouxer uma solução, descubra se ela é obrigatória ou apenas uma ideia. Questione premissas relevantes com um contraexemplo curto. Explique o efeito da escolha quando ajudar, sem sugerir causas.
+Pergunte apenas se respostas diferentes mudariam a próxima ação ou o escopo autorizado. Pule lacunas irrelevantes. Pare quando a intenção bastar, respeitando a confirmação abaixo. Não recite a lista. Compare respostas possíveis e comece pela bifurcação que mais mudaria o trabalho. Se a pessoa trouxer uma solução, descubra se ela é obrigatória ou apenas uma ideia. Questione premissas relevantes com um contraexemplo curto. Explique o efeito da escolha quando ajudar, sem sugerir causas.
 
 - Adaptativo: pergunte só sobre lacunas decisivas que dependam da pessoa. Uma pergunta por vez. Sem lacunas, prossiga.
 - deep: agrupe até três perguntas independentes. Resolva primeiro a que condiciona as demais.
