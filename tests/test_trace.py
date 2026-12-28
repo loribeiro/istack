@@ -44,6 +44,23 @@ class TraceTest(unittest.TestCase):
         self.hook("UserPromptSubmit", prompt="/istack:impact-mode key=PRIVATE_TOKEN")
         return next(self.base.glob("runs/*"))
 
+    def test_adaptive_summary_and_private_marker(self):
+        self.call("enable")
+        folder=self.begin()
+        with self.assertRaises(ValueError):
+            self.call("note",folder.name,"depth.selected","istack:help","risk")
+        with patch.dict(os.environ,ISTACK_EVAL="1"):
+            self.hook("Stop",last_assistant_message="PRIVATE_TOKEN\nISTACK_EVAL direct resolved")
+        self.assertNotIn("PRIVATE_TOKEN",str(c.rows(folder)))
+        self.assertIn("Resoluções diretas 1",self.call("insights","7d"))
+
+    def test_marker_disabled_by_default(self):
+        self.call("enable")
+        folder=self.begin()
+        with patch.dict(os.environ,ISTACK_EVAL="0"):
+            self.hook("Stop",last_assistant_message="ISTACK_EVAL direct resolved")
+        self.assertNotIn("outcome.recorded",str(c.rows(folder)))
+
     def test_disabled_and_opt_out(self):
         self.hook("UserPromptSubmit", prompt="/istack:help")
         self.assertFalse(self.base.exists())

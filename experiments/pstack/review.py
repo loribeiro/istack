@@ -34,6 +34,7 @@ def collect(root,candidate=False):
 
 
 def mask(text):
+    text=re.sub(r"(?m)^ISTACK_EVAL .*","",text)
     return re.sub(r"/?(?:pstack|istack)(?::[a-z0-9-]+)?", "[comando]", text, flags=re.I)
 
 

@@ -232,6 +232,7 @@ def live(folder, budget, *, candidate=False):
     env = dict(
         os.environ, BENCH_HOME=str(folder), CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1"
     )
+    if candidate: env["ISTACK_EVAL"]="1"
     spent = sum(read(p)["usd"] for p in folder.glob("*/turn-*.json"))
     route = adaptive if candidate else next_turn
     for i, (name, rep, g) in enumerate(balanced() if candidate else schedule(), 1):

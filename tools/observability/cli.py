@@ -58,7 +58,22 @@ REASONS = {
     "reuse": "reutilizar aprendizado",
     "delegation": "dividir trabalho autorizado",
 }
-NOTES = {
+DEPTH = {"direct":"direta","light":"leve","full":"completa","specialized":"especializada"}
+OUTCOMES = {"resolved":"resolvido","needs_clarification":"aguarda informação",
+    "handoff_required":"passagem necessária","handoff_optional":"passagem opcional",
+    "blocked":"bloqueado","stopped":"encerrado sem prosseguir"}
+ADAPTIVE = {
+    "depth.selected":DEPTH, "depth.changed":DEPTH, "outcome.recorded":OUTCOMES,
+    "clarification.requested":{"intent","scope","risk","evidence"},
+    "sufficiency.checked":{"confirmed","insufficient"},
+    "handoff.recommended":{"handoff_required","handoff_optional"},
+    "handoff.accepted":{"delegation","implementation","design","measurement","invariant","evidence"},
+    "handoff.skipped":{"duplicate","cost","unauthorized","confirmed"},
+    "work.avoided":{"duplicate","cost","maintain","unauthorized"},
+}
+REASONS.update(DEPTH)
+REASONS.update(OUTCOMES)
+NOTES = set(ADAPTIVE) | {
     "intent.aligned",
     "skill.selected",
     "skill.skipped",
@@ -236,6 +251,8 @@ class Trace:
             raise ValueError("Evento inválido")
         if skill and skill not in SKILLS or reason and reason not in REASONS:
             raise ValueError("Use apenas nomes e códigos conhecidos")
+        if event in ADAPTIVE and reason not in ADAPTIVE[event]:
+            raise ValueError("Motivo incompatível")
         if self.level == "minimal" and event in NOTES - {
             "skill.completed",
             "skill.failed",
@@ -378,6 +395,8 @@ def hook(msg):
                     f"istack trace {rid}. Para registrar justificativas e resultados, consulte "
                     f"{ROOT}/tools/observability/notes.md. Nunca registre texto livre."
                 )
+                if os.environ.get("ISTACK_EVAL")=="1":
+                    hint = "Avaliação sem shell. Termine a resposta com uma linha ISTACK_EVAL <profundidade> <saída>. Escolha um código de cada lista: "+"/".join(DEPTH)+" e "+"/".join(OUTCOMES)
                 print(
                     json.dumps(
                         {
@@ -436,6 +455,13 @@ def hook(msg):
             if msg.get("agent_id"):
                 return
             if status(t.data) not in {"run.completed", "run.interrupted", "turn.ended"}:
+                if event=="Stop" and os.environ.get("ISTACK_EVAL")=="1" and t.level!="minimal":
+                    lines=(msg.get("last_assistant_message") or "").strip().splitlines()
+                    parts=lines[-1].split() if lines else []
+                    if len(parts)==3 and parts[0]=="ISTACK_EVAL" and parts[1] in DEPTH and parts[2] in OUTCOMES:
+                        origin=t.data[0]["skill"]
+                        t.emit("depth.selected","reported",origin,parts[1])
+                        t.emit("outcome.recorded","reported",origin,parts[2])
                 if event == "SessionEnd":
                     t.emit("run.interrupted", "observed")
                 elif (

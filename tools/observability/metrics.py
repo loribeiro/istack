@@ -175,7 +175,27 @@ def percentile(xs, q):
     return sorted(xs)[math.ceil(len(xs) * q) - 1] if xs else "—"
 
 
+def adaptive(runs):
+    counts=Counter()
+    for run in runs:
+        last={e["event"]:e.get("reason") for e in run if e["source"]=="reported"}
+        depth=last.get("depth.changed",last.get("depth.selected"))
+        outcome=last.get("outcome.recorded")
+        counts["known"]+=bool(depth and outcome)
+        counts["direct"]+=depth=="direct" and outcome=="resolved"
+        counts["clarified"]+="clarification.requested" in last or outcome=="needs_clarification"
+        counts["changed"]+="depth.changed" in last
+        counts["required"]+=outcome=="handoff_required"
+        counts["optional"]+=outcome=="handoff_optional"
+        counts["avoided"]+="work.avoided" in last
+        counts["evidence"]+="evidence.recorded" in last
+    print("Profundidade e saída declaradas",str(counts["known"])+"/"+str(len(runs)))
+    print("Resoluções diretas",counts["direct"],"· esclarecimentos",counts["clarified"],"· mudanças de profundidade",counts["changed"])
+    print("Passagens necessárias",counts["required"],"· opcionais",counts["optional"],"· trabalho evitado",counts["avoided"],"· com evidência",counts["evidence"])
+
+
 def summary(runs, target=None):
+    if not target: adaptive(runs)
     print("Execuções", len(runs))
     selected = [e for r in runs for e in r if not target or e.get("skill") == target]
     for key, n in sorted(
@@ -331,6 +351,7 @@ def assess(runs):
 
 
 def insights(runs):
+    adaptive(runs)
     c, skills = assess(runs)
     print(
         "Execuções",
