@@ -94,7 +94,7 @@ def next_turn(name, group, turns):
 def valid(row):
     return (
         row["model"] == c.MODEL
-        and bool(row["trace"])
+        and (bool(row["trace"]) or row.get("group") in ("A","B") or (row.get("group")=="C" and not row.get("skills")))
         and all(x["status"] == "loaded" for x in row["skill_results"])
         and "EPERM" not in row["answer"]
     )
@@ -165,7 +165,31 @@ def freeze(base):
     return sorted(hashes.values())
 
 
-def live(folder, budget):
+def balanced():
+    for i,name in enumerate(CASES):
+        for rep in range(3):
+            k=(i+rep)%5
+            for g in ("ABCDE"*2)[k:k+5]:
+                yield name,rep+1,g
+
+
+def adaptive(name,group,turns):
+    if not turns:
+        return "entry",(ENTRY.get(group,"")+" "+c.CASES[name][0]).strip()
+    if len(turns)>=3 or turns[-1]["stage"]=="handoff":
+        return None
+    answer=turns[-1]["answer"]
+    if group=="D" and re.search(r"(?im)^passagem necessária\s*$",answer):
+        command=handoff(answer)
+        if command:
+            return "handoff",command if len(command.split())>1 else command+" "+c.CASES[name][0]
+        raise ValueError("Passagem sem comando reconhecido")
+    if len(turns)==1 and name=="intent" and "?" in answer:
+        return "clarify",FACTS[name]
+    return None
+
+
+def live(folder, budget, *, candidate=False):
     folder.mkdir(parents=True, exist_ok=True)
     base = folder.parent / "abc"
     plugin_hash = hashlib.sha256()
@@ -189,6 +213,7 @@ def live(folder, budget):
     spec = dict(
         model=c.MODEL,
         inputs=freeze(base),
+        protocol="adaptive-1" if candidate else "legacy",
         facts=FACTS,
         entry=ENTRY,
         plugins=plugin_hash.hexdigest(),
@@ -198,6 +223,7 @@ def live(folder, budget):
         ],
         client=subprocess.check_output(["claude", "--version"], text=True).strip(),
     )
+    if not candidate: spec.pop("protocol")
     plan = folder / "plan.json"
     if plan.exists() and read(plan) != spec:
         raise SystemExit("Versões ou dados alterados.")
@@ -207,11 +233,12 @@ def live(folder, budget):
         os.environ, BENCH_HOME=str(folder), CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1"
     )
     spent = sum(read(p)["usd"] for p in folder.glob("*/turn-*.json"))
-    for i, (name, rep, g) in enumerate(schedule(), 1):
+    route = adaptive if candidate else next_turn
+    for i, (name, rep, g) in enumerate(balanced() if candidate else schedule(), 1):
         run = folder / f"{i:02}-{name}-{rep}-{g}"
         run.mkdir(exist_ok=True)
         turns = []
-        while action := next_turn(name, g, turns):
+        while action := route(name, g, turns):
             stage, prompt = action
             path = run / f"turn-{len(turns)+1}.json"
             if path.exists():
@@ -232,7 +259,7 @@ def live(folder, budget):
                         row = c.execute(
                             work,
                             env,
-                            "C",
+                            g if g in "AB" else "C",
                             prompt,
                             persist=stage != "handoff",
                             resume=sid,
@@ -251,7 +278,7 @@ def live(folder, budget):
             if not valid(row):
                 raise SystemExit(f"Erro na skill ou no histórico. Confira {path}.")
             turns.append(row)
-    print("30 sessões concluídas. USD", round(spent, 4))
+    print(i,"sessões concluídas. USD", round(spent, 4))
 
 
 if __name__ == "__main__":
@@ -259,8 +286,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--budget", type=float, default=5)
+    parser.add_argument("--candidate",action="store_true")
     args = parser.parse_args()
     if args.live:
-        live(ROOT / ".opus-runs/de", args.budget)
+        if args.candidate:
+            if not 0 < args.budget <= 15: parser.error("Orçamento deve estar entre 0 e 15 USD")
+            live(ROOT / ".opus-runs/candidate", args.budget,candidate=True)
+            from review import report
+            report(ROOT/".opus-runs",candidate=True)
+        else:
+            live(ROOT / ".opus-runs/de", args.budget)
     else:
         offline()

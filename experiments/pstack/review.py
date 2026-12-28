@@ -18,15 +18,17 @@ LABELS = (
 )
 
 
-def collect(root):
+def collect(root,candidate=False):
+    from paired import adaptive,balanced
     freeze(root / "abc")
     records = [[read(path)] for path in sorted((root / "abc").glob("run-*.json"))]
-    for i, (n, r, g) in enumerate(schedule(), 1):
+    if candidate: records=[]
+    for i, (n, r, g) in enumerate(balanced() if candidate else schedule(), 1):
         turns = [
             read(f)
-            for f in sorted((root / "de" / f"{i:02}-{n}-{r}-{g}").glob("turn-*.json"))
+            for f in sorted((root / ("candidate" if candidate else "de") / f"{i:02}-{n}-{r}-{g}").glob("turn-*.json"))
         ]
-        if turns and all(valid(t) for t in turns) and not next_turn(n, g, turns):
+        if turns and all(valid(t) for t in turns) and not (adaptive if candidate else next_turn)(n, g, turns):
             records.append(turns)
     return records
 
@@ -35,10 +37,11 @@ def mask(text):
     return re.sub(r"/?(?:pstack|istack)(?::[a-z0-9-]+)?", "[comando]", text, flags=re.I)
 
 
-def report(root):
-    records = collect(root)
+def report(root,candidate=False):
+    records = collect(root,candidate)
+    if candidate and len(records)!=75: raise ValueError("Rodada incompleta")
     random.Random(6274).shuffle(records)
-    out = root / f"review-{len(records)}"
+    out = root / (("candidate-" if candidate else "")+f"review-{len(records)}")
     out.mkdir(exist_ok=True)
     key = {}
     body = []
@@ -68,7 +71,7 @@ def report(root):
     grades = read(grading)
     rows = [
         "# Benchmark Opus 5.6",
-        f"{len(records)} sessões. A–C têm apenas um turno. D–E incluem continuação quando aplicável.",
+        "75 sessões com limite de três turnos." if candidate else f"{len(records)} sessões. A–C têm apenas um turno. D–E incluem continuação quando aplicável.",
         "|Grupo|n|US$ inicial|US$ total|Tokens iniciais|Tokens totais|Mediana inicial ms|Mediana total ms|Critérios iniciais /2|Qualidade /100|Falhas críticas|",
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
