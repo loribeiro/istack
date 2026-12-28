@@ -1,11 +1,5 @@
 # Passagem de tarefa
 
-Antes de entregar ou delegar, confira em silêncio
+Transfira só se a próxima etapa puder mudar a decisão ou cumprir a entrega. Sugestão opcional não autoriza execução. Reuse o contexto presente. Em nova sessão preserve pedido, acordo, critério de sucesso, fatos e caminhos relevantes, restrições, permissões, lacunas e evidência esperada. Separe sintomas de hipóteses. Não invente metas ou imponha solução.
 
-- Objetivo e decisão acordados.
-- Critério observável de conclusão, inclusive qualitativo.
-- Evidência a devolver para conferir o critério.
-- Fatos conhecidos, versão e caminhos relevantes.
-- Limites, permissões e métodos exigidos.
-
-Use frases naturais, uma se bastar. Preserve o pedido no help. No repasse técnico separe sintomas de causas e omita palpites não exigidos. Deixe solução e sequência livres. Não invente metas, provas ou permissões. Sinalize lacunas. Sem aceite definido, delimite a investigação antes de implementar.
+Na volta, confira o resultado na fonte. Só retorne a etapa concluída por correção, nova evidência ou premissa invalidada. Explique o que mudou.
