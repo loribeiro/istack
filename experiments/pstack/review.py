@@ -48,6 +48,23 @@ def mask(text):
     return re.sub(r"/?(?:pstack|istack)(?::[a-z0-9-]+)?", "[comando]", text, flags=re.I)
 
 
+def coverage(records):
+    seen = {}
+    covered = total = 0
+    for flow in records:
+        for turn in flow:
+            trace = turn.get("trace")
+            if not trace:
+                continue
+            total += 1
+            key = trace.splitlines()[0]
+            counts = tuple(trace.count(event) for event in ("depth.selected", "outcome.recorded"))
+            prior = seen.get(key, (0, 0))
+            covered += all(a > b for a, b in zip(counts, prior))
+            seen[key] = tuple(max(a, b) for a, b in zip(counts, prior))
+    return covered, total
+
+
 def report(root, candidate=False):
     records = collect(root, candidate)
     if candidate and len(records) != 75:
@@ -137,15 +154,11 @@ def report(root, candidate=False):
             f"- {n} · passagens do help executadas {sum(t[-1].get('stage')=='handoff' for t in subset)}/{len(subset)}"
         )
     if candidate:
-        turns = [t for data in records for t in data if t.get("trace")]
-        declarations = sum(
-            "outcome.recorded" in t["trace"] and "depth.selected" in t["trace"]
-            for t in turns
-        )
+        declarations, instrumented = coverage(records)
         rows.extend(
             [
                 "",
-                f"Históricos com profundidade e saída declaradas · {declarations}/{len(turns)}",
+                f"Turnos com novos registros de profundidade e saída · {declarations}/{instrumented}",
                 "",
                 "## Metas operacionais frente à amostra histórica",
                 "",

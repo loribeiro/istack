@@ -6,6 +6,13 @@ import review
 
 
 class TestPaired(unittest.TestCase):
+    def test_coverage_requires_new_events(self):
+        events = "| depth.selected | outcome.recorded |"
+        first = dict(trace="# run1\n" + events)
+        resumed = dict(trace=first["trace"] + "\nusage.result")
+        updated = dict(trace=resumed["trace"] + "\n" + events)
+        self.assertEqual(review.coverage([[first, resumed, updated]]), (2, 3))
+
     def test_balance(self):
         self.assertEqual(len(set(p.schedule())), 30)
         self.assertEqual(len(list(p.schedule())), 30)
