@@ -1,5 +1,5 @@
-# Passagem de tarefa
+# Antes da passagem
 
-Transfira só se a próxima etapa puder mudar a decisão ou cumprir a entrega. Sugestão opcional não autoriza execução. Reuse o contexto presente. Em nova sessão preserve pedido, acordo, critério de sucesso, fatos e caminhos relevantes, restrições, permissões, lacunas e evidência esperada. Separe sintomas de hipóteses. Não invente metas ou imponha solução.
+Confirme entrega e evidência. Resposta exige precisão, decisão exige justificativa, diagnóstico exige causa sustentada ou hipóteses delimitadas. Desenho inclui restrições e alternativas. Plano inclui etapas e aceite. Implementação exige alteração testada, verificação exige prova ou contraexemplo, experimento exige resultado observado. Declare bloqueios.
 
-Na volta, confira o resultado na fonte. Só retorne a etapa concluída por correção, nova evidência ou premissa invalidada. Explique o que mudou.
+Transfira só por ganho ou requisito pendente. Reuse o contexto. Em nova sessão preserve objetivo, acordo, fatos, limites, permissões, lacunas e aceite. Não imponha solução. Confira o retorno. Só reabra por correção, nova evidência ou premissa invalidada.

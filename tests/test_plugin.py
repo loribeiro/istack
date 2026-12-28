@@ -129,6 +129,8 @@ class ClaudePlugin(unittest.TestCase):
     def test_manual_and_routed_work_share_the_same_guide(self):
         skills = ROOT / "skills"
         router = skills / "impact-mode/SKILL.md"
+        self.assertIn("](references/routing.md)", router.read_text())
+        router = router.parent / "references/routing.md"
         guides = [(router.parent / link).resolve() for link in
                   re.findall(r"\]\(([^)]+/guide\.md)\)", router.read_text())]
         expected = []
