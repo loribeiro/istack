@@ -32,7 +32,7 @@ Para um modelo existente, experimente no Claude Code com TLC disponível.
 
 ### Da dúvida ao primeiro comando
 
-Descreva a situação com suas palavras. O help preserva o pedido original e separa os esclarecimentos das decisões em aberto. Se você já escolheu um método, ele continua no prompt. Nos demais casos, a escolha fica com a skill que vai investigar. A execução começa quando você envia o comando sugerido.
+Veja a [execução adaptativa](docs/adaptive-execution.md). Quando já houver informação suficiente, o help pode responder e encerrar. O texto “Passagem necessária” identifica quando outra capacidade é indispensável. O help preserva o pedido original e separa os esclarecimentos das decisões em aberto. Se você já escolheu um método, ele continua no prompt. Nos demais casos, a escolha fica com a skill que vai investigar. Quando houver um comando, você decide se quer executá-lo.
 
 | Modo | Exemplo | Comportamento |
 |---|---|---|

@@ -28,7 +28,7 @@ def check_catalog(cli, work, env):
                 settings["enabledPlugins"][name+"@istack"] = enabled
             config.write_text(json.dumps(settings))
             table = subprocess.check_output(
-                [cli, "-p", "--model", "sonnet", "--no-session-persistence", "/context"],
+                [cli, "-p", "--model", "claude-opus-5-6", "--no-session-persistence", "/context"],
                 cwd=work, env=isolated, text=True, timeout=45)
             row = re.search(r"\| Skills \| ([0-9.,]+)(k?) \|", table)
             if not row:

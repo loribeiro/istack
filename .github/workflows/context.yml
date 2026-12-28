@@ -21,6 +21,8 @@ jobs:
           python-version: '3.12'
       - name: Testes locais
         run: python -m unittest discover -s tests
+      - name: Protocolo do benchmark sem inferência
+        run: python experiments/pstack/test_paired.py
       - name: Medir instruções e comparar com a base
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

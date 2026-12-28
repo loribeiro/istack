@@ -10,6 +10,40 @@ class TestPaired(unittest.TestCase):
         self.assertEqual(len(set(p.schedule())), 30)
         self.assertEqual(len(list(p.schedule())), 30)
 
+    def test_common_protocol(self):
+        self.assertEqual(len(set(p.balanced())), 75)
+        for group in "ABCDE":
+            turns = [dict(stage="entry", answer="O que mudou?")]
+            self.assertEqual(
+                p.adaptive("intent", group, turns), ("clarify", p.FACTS["intent"])
+            )
+            self.assertIsNone(
+                p.adaptive(
+                    "stop",
+                    group,
+                    [dict(stage="entry", answer="Opcional\n/istack:impact-mode teste")],
+                )
+            )
+        answer = "**Passagem necessária**\n```text\n/istack:impact-mode teste\n```"
+        self.assertEqual(
+            p.adaptive("stop", "D", [dict(stage="entry", answer=answer)]),
+            ("handoff", "/istack:impact-mode teste"),
+        )
+        self.assertIsNone(
+            p.adaptive("stop", "D", [dict(stage="handoff", answer=answer)])
+        )
+        with self.assertRaises(ValueError):
+            p.adaptive(
+                "stop",
+                "D",
+                [
+                    dict(
+                        stage="entry",
+                        answer="Passagem necessária\n/istack:help reiniciar",
+                    )
+                ],
+            )
+
     def test_routes(self):
         self.assertIsNone(p.handoff("/istack:help entrar novamente"))
         self.assertIsNone(p.handoff("/istack:inventada teste"))
@@ -78,6 +112,10 @@ class TestPaired(unittest.TestCase):
                     "|D|15|0.3|0.9|", (root / "review-75/report.md").read_text()
                 )
                 self.assertEqual(len(p.read(root / "review-75/scores.json")), 75)
+                p.live(root / "candidate", 5, candidate=True)
+                review.report(root, candidate=True)
+                self.assertEqual(len(review.collect(root, True)), 75)
+                self.assertEqual(client.call_count, 138)
 
 
 if __name__ == "__main__":

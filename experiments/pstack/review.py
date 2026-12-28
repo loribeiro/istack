@@ -18,31 +18,42 @@ LABELS = (
 )
 
 
-def collect(root,candidate=False):
-    from paired import adaptive,balanced
+def collect(root, candidate=False):
+    from paired import adaptive, balanced
+
     freeze(root / "abc")
     records = [[read(path)] for path in sorted((root / "abc").glob("run-*.json"))]
-    if candidate: records=[]
+    if candidate:
+        records = []
     for i, (n, r, g) in enumerate(balanced() if candidate else schedule(), 1):
         turns = [
             read(f)
-            for f in sorted((root / ("candidate" if candidate else "de") / f"{i:02}-{n}-{r}-{g}").glob("turn-*.json"))
+            for f in sorted(
+                (
+                    root / ("candidate" if candidate else "de") / f"{i:02}-{n}-{r}-{g}"
+                ).glob("turn-*.json")
+            )
         ]
-        if turns and all(valid(t) for t in turns) and not (adaptive if candidate else next_turn)(n, g, turns):
+        if (
+            turns
+            and all(valid(t) for t in turns)
+            and not (adaptive if candidate else next_turn)(n, g, turns)
+        ):
             records.append(turns)
     return records
 
 
 def mask(text):
-    text=re.sub(r"(?m)^ISTACK_EVAL .*","",text)
+    text = re.sub(r"(?m)^ISTACK_EVAL .*", "", text)
     return re.sub(r"/?(?:pstack|istack)(?::[a-z0-9-]+)?", "[comando]", text, flags=re.I)
 
 
-def report(root,candidate=False):
-    records = collect(root,candidate)
-    if candidate and len(records)!=75: raise ValueError("Rodada incompleta")
+def report(root, candidate=False):
+    records = collect(root, candidate)
+    if candidate and len(records) != 75:
+        raise ValueError("Rodada incompleta")
     random.Random(6274).shuffle(records)
-    out = root / (("candidate-" if candidate else "")+f"review-{len(records)}")
+    out = root / (("candidate-" if candidate else "") + f"review-{len(records)}")
     out.mkdir(exist_ok=True)
     key = {}
     body = []
@@ -72,7 +83,11 @@ def report(root,candidate=False):
     grades = read(grading)
     rows = [
         "# Benchmark Opus 5.6",
-        "75 sessões com limite de três turnos." if candidate else f"{len(records)} sessões. A–C têm apenas um turno. D–E incluem continuação quando aplicável.",
+        (
+            "75 sessões com limite de três turnos."
+            if candidate
+            else f"{len(records)} sessões. A–C têm apenas um turno. D–E incluem continuação quando aplicável."
+        ),
         "|Grupo|n|US$ inicial|US$ total|Tokens iniciais|Tokens totais|Mediana inicial ms|Mediana total ms|Critérios iniciais /2|Qualidade /100|Falhas críticas|",
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
@@ -120,6 +135,36 @@ def report(root,candidate=False):
         subset = [t for t in records if t[0]["case"] == n and t[0]["group"] == "D"]
         rows.append(
             f"- {n} · passagens do help executadas {sum(t[-1].get('stage')=='handoff' for t in subset)}/{len(subset)}"
+        )
+    if candidate:
+        turns = [t for data in records for t in data if t.get("trace")]
+        declarations = sum(
+            "outcome.recorded" in t["trace"] and "depth.selected" in t["trace"]
+            for t in turns
+        )
+        rows.extend(
+            [
+                "",
+                f"Históricos com profundidade e saída declaradas · {declarations}/{len(turns)}",
+                "",
+                "## Metas operacionais frente à amostra histórica",
+                "",
+            ]
+        )
+        for g, base, ratio in [("D", 1047095, 0.60), ("E", 361613, 0.80)]:
+            group = [data for data in records if data[0]["group"] == g]
+            total = sum(t["tokens"] for data in group for t in data)
+            rows.append(
+                f"- {g} · {total} tokens · variação {total/base-1:+.1%} · meta atingida {total<=base*ratio}"
+            )
+            if g == "D":
+                latency = median(sum(t["ms"] for t in data) for data in group)
+                passed = sum(data[-1]["stage"] == "handoff" for data in group)
+                rows.append(
+                    f"- Help · {passed}/15 passagens (meta até 9) · mediana {latency/1000:.2f} s (meta até 18 s)"
+                )
+        rows.append(
+            "A comparação histórica tem protocolos diferentes. A liberação exige revisar qualidade e falhas críticas separadamente."
         )
     (out / "report.md").write_text("\n".join(rows))
     print(out / "report.md")

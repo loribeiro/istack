@@ -1,4 +1,4 @@
-# Histórico local do istack 0.13.0
+# Histórico local do istack 0.14.0
 
 O registro começa desativado. Ative no diretório do projeto a partir do qual inicia o Claude Code. O diretório de trabalho determina o histórico. Subpastas, worktrees e clones distintos têm configurações distintas. Os scripts usam Python 3.10+ em macOS ou Linux.
 
@@ -138,3 +138,9 @@ python3 -IB "$cli" compare "$a1" "$b1" "$a2" "$b2"
 ```
 
 Cada diferença é B menos A. Cada métrica usa somente os pares com os dois valores disponíveis. A resolução usa 1 para sim e 0 para não. A comparação é descritiva e não garante equivalência das entradas nem significância estatística. A suíte verifica o cálculo com dados sintéticos. Ainda não há experimento com usuários reais.
+
+## Execução adaptativa
+
+As extensões da 0.14.0 preservam a leitura dos eventos v1. [Códigos aceitos](../tools/observability/notes.md) para profundidade, saída, esclarecimento, suficiência, passagem e trabalho evitado. O consenso continua usando intent.aligned. Histórico mostra o motivo declarado, stats e insights agregam por execução. Resolução direta declarada não equivale ao feedback da pessoa. Uma ausência de evento permanece desconhecida.
+
+O benchmark ativa ISTACK_EVAL=1 só no processo filho. Com monitoramento padrão ou detalhado, o hook Stop interpreta apenas a última linha no formato fechado ISTACK_EVAL profundidade saída. O registro contém códigos declarados pelo modelo. O texto da resposta fica no arquivo privado do experimento, não no log do hook. O instrumento pode influenciar o comportamento observado. Não habilite essa variável globalmente.

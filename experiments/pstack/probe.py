@@ -53,7 +53,7 @@ class Endpoint(BaseHTTPRequestHandler):
         n = len(self.server.requests)
         if getattr(self.server, "on_request", None):
             self.server.on_request(n, req)
-        block = dict(type='text', text='probe-end')
+        block = dict(type='text', text=getattr(self.server, 'answer', 'probe-end'))
         if n <= len(self.server.steps):
             tool, args = self.server.steps[n-1]
             block = dict(type='tool_use', id=f'toolu_probe{n}', name=tool, input=args)
@@ -119,7 +119,7 @@ def run(home, server):
     def probe(prompt, steps, *args):
         server.requests = []
         server.steps = steps
-        out = cli('-p', '--model', 'sonnet', '--no-session-persistence', *args, prompt)
+        out = cli('-p', '--model', 'claude-opus-5-6', '--no-session-persistence', *args, prompt)
         if '--output-format' in args:
             result = json.loads(out)
             subprocess.run(command+['capture'],cwd=work,env=env,text=True,input=out,check=True)

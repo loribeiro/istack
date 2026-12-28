@@ -94,7 +94,11 @@ def next_turn(name, group, turns):
 def valid(row):
     return (
         row["model"] == c.MODEL
-        and (bool(row["trace"]) or row.get("group") in ("A","B") or (row.get("group")=="C" and not row.get("skills")))
+        and (
+            bool(row["trace"])
+            or row.get("group") in ("A", "B")
+            or (row.get("group") == "C" and not row.get("skills"))
+        )
         and all(x["status"] == "loaded" for x in row["skill_results"])
         and "EPERM" not in row["answer"]
     )
@@ -117,6 +121,8 @@ def offline():
             CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
             ANTHROPIC_BASE_URL=f"http://127.0.0.1:{server.server_port}",
         )
+        env["ISTACK_EVAL"]="1"
+        server.answer="Teste\nISTACK_EVAL direct resolved"
         server.steps = []
         server.requests = []
         work = folder / "work"
@@ -134,6 +140,7 @@ def offline():
             row = c.execute(work, env, "C", prompt, persist=True, resume=sid)
             print(prompt[:18], bool(row["trace"]))
             assert valid(row) and server.requests[-1]["model"] == c.MODEL
+            assert "outcome.recorded" in row["trace"],row["trace"][:600]
             sid = row["session"]
         server.shutdown()
         print("OK 2 turnos e passagem em nova sessão, histórico e modelo.")
@@ -166,26 +173,31 @@ def freeze(base):
 
 
 def balanced():
-    for i,name in enumerate(CASES):
+    for i, name in enumerate(CASES):
         for rep in range(3):
-            k=(i+rep)%5
-            for g in ("ABCDE"*2)[k:k+5]:
-                yield name,rep+1,g
+            k = (i + rep + 3) % 5
+            for g in ("ABCDE" * 2)[k : k + 5]:
+                yield name, rep + 1, g
 
 
-def adaptive(name,group,turns):
+def adaptive(name, group, turns):
     if not turns:
-        return "entry",(ENTRY.get(group,"")+" "+c.CASES[name][0]).strip()
-    if len(turns)>=3 or turns[-1]["stage"]=="handoff":
+        return "entry", (ENTRY.get(group, "") + " " + c.CASES[name][0]).strip()
+    if len(turns) >= 3 or turns[-1]["stage"] == "handoff":
         return None
-    answer=turns[-1]["answer"]
-    if group=="D" and re.search(r"(?im)^passagem necessária\s*$",answer):
-        command=handoff(answer)
+    answer = turns[-1]["answer"]
+    marker = re.search(r"(?im)^(?:\*\*)?passagem necessária(?:\*\*)?[ \t]*$", answer)
+    if group == "D" and marker:
+        command = handoff(answer[marker.end() :])
         if command:
-            return "handoff",command if len(command.split())>1 else command+" "+c.CASES[name][0]
+            return "handoff", (
+                command
+                if len(command.split()) > 1
+                else command + " " + c.CASES[name][0]
+            )
         raise ValueError("Passagem sem comando reconhecido")
-    if len(turns)==1 and name=="intent" and "?" in answer:
-        return "clarify",FACTS[name]
+    if len(turns) == 1 and name == "intent" and "?" in answer:
+        return "clarify", FACTS[name]
     return None
 
 
@@ -223,7 +235,8 @@ def live(folder, budget, *, candidate=False):
         ],
         client=subprocess.check_output(["claude", "--version"], text=True).strip(),
     )
-    if not candidate: spec.pop("protocol")
+    if not candidate:
+        spec.pop("protocol")
     plan = folder / "plan.json"
     if plan.exists() and read(plan) != spec:
         raise SystemExit("Versões ou dados alterados.")
@@ -232,7 +245,8 @@ def live(folder, budget, *, candidate=False):
     env = dict(
         os.environ, BENCH_HOME=str(folder), CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1"
     )
-    if candidate: env["ISTACK_EVAL"]="1"
+    if candidate:
+        env["ISTACK_EVAL"] = "1"
     spent = sum(read(p)["usd"] for p in folder.glob("*/turn-*.json"))
     route = adaptive if candidate else next_turn
     for i, (name, rep, g) in enumerate(balanced() if candidate else schedule(), 1):
@@ -244,7 +258,13 @@ def live(folder, budget, *, candidate=False):
             path = run / f"turn-{len(turns)+1}.json"
             if path.exists():
                 row = read(path)
-                if (row["stage"], row["prompt"]) != (stage, prompt):
+                if (
+                    row["stage"],
+                    row["prompt"],
+                    row["case"],
+                    row["rep"],
+                    row["group"],
+                ) != (stage, prompt, name, rep, g):
                     raise SystemExit("Turno incompatível")
             else:
                 if spent + 0.50 > budget:
@@ -279,7 +299,7 @@ def live(folder, budget, *, candidate=False):
             if not valid(row):
                 raise SystemExit(f"Erro na skill ou no histórico. Confira {path}.")
             turns.append(row)
-    print(i,"sessões concluídas. USD", round(spent, 4))
+    print(i, "sessões concluídas. USD", round(spent, 4))
 
 
 if __name__ == "__main__":
@@ -287,14 +307,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--budget", type=float, default=5)
-    parser.add_argument("--candidate",action="store_true")
+    parser.add_argument("--candidate", action="store_true")
     args = parser.parse_args()
     if args.live:
         if args.candidate:
-            if not 0 < args.budget <= 15: parser.error("Orçamento deve estar entre 0 e 15 USD")
-            live(ROOT / ".opus-runs/candidate", args.budget,candidate=True)
+            if not 0 < args.budget <= 15:
+                parser.error("Orçamento deve estar entre 0 e 15 USD")
+            live(ROOT / ".opus-runs/candidate", args.budget, candidate=True)
             from review import report
-            report(ROOT/".opus-runs",candidate=True)
+
+            report(ROOT / ".opus-runs", candidate=True)
         else:
             live(ROOT / ".opus-runs/de", args.budget)
     else:
