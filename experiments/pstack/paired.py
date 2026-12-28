@@ -229,7 +229,7 @@ def live(folder, budget, *, candidate=False):
     spec = dict(
         model=c.MODEL,
         inputs=freeze(base),
-        protocol="adaptive-1" if candidate else "legacy",
+        protocol="adaptive-2" if candidate else "legacy",
         facts=FACTS,
         entry=ENTRY,
         plugins=plugin_hash.hexdigest(),
@@ -252,6 +252,11 @@ def live(folder, budget, *, candidate=False):
     if candidate:
         env["ISTACK_EVAL"] = "1"
     spent = sum(read(p)["usd"] for p in folder.glob("*/turn-*.json"))
+    if candidate:
+        spent += sum(
+            read(f)["usd"]
+            for f in (folder.parent / "calibration").glob("*/result.json")
+        )
     route = adaptive if candidate else next_turn
     for i, (name, rep, g) in enumerate(balanced() if candidate else schedule(), 1):
         run = folder / f"{i:02}-{name}-{rep}-{g}"

@@ -77,3 +77,9 @@ O catálogo continua em cerca de 338 tokens adicionais no Claude Code. History e
 ## Candidata 0.14.0
 
 Estimativa o200k_base em comparação com ea30f48. Help 320 → 303, quick 457 → 426, adaptativo 923 → 929, impact-mode 732 → 727. O teste local de cinco repetições por configuração mede bytes serializados. Com ambos disponíveis, 36.444 → 36.444. Help explícito 38.592 → 38.478. Impact-mode explícito 40.409 → 40.414. Não usar essas medidas como economia de tokens faturados.
+
+## Segunda candidata 0.14.0
+
+Em relação à primeira candidata, o200k_base estima help 303 → 291, quick 426 → 427, adaptativo com entrevista 929 → 953 e impact-mode 727 → 331. A nova referência de análise completa acrescenta 479 tokens quando lida, além do custo da ferramenta. A economia no corpo inicial não garante economia no fluxo completo.
+
+Cinco repetições por configuração, sem inferência paga, em bytes de JSON compacto. A 34822, B 36210, C 36444, D 38444, E 38688 e F 38688 → 44104 após chamada simulada da checklist. A medição não inclui a instrumentação adicional da rodada paga.

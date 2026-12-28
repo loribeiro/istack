@@ -13,6 +13,15 @@ Substitua SKILL pelo nome qualificado sem barra, como istack:impact-mode ou psta
 
 Quando aguardar resposta da pessoa, use run.waiting com intent. Ao concluir, use run.completed com o resultado e mencione o ID e /istack:history last em uma linha. Não declare sucesso sem prova. Deixe dados indisponíveis em branco. Não registre texto privado nem raciocínio interno.
 
-Com registro padrão ou detalhado, declare depth.selected (direct, light, full, specialized), depth.changed se mudar e outcome.recorded (resolved, needs_clarification, handoff_required, handoff_optional, blocked, stopped). Se o hook solicitar ISTACK_EVAL, use apenas o formato fechado solicitado, sem shell.
+Com registro padrão ou detalhado, declare depth.selected (direct, light, full), depth.changed se mudar e outcome.recorded (resolved, needs_clarification, handoff_required, handoff_optional, blocked, stopped). Se o hook solicitar ISTACK_EVAL, use apenas o formato fechado solicitado, sem shell.
 
 Quando pertinente, use clarification.requested (intent, scope, risk, evidence), sufficiency.checked (confirmed, insufficient), handoff.recommended (handoff_required, handoff_optional), handoff.accepted (delegation, implementation, design, measurement, invariant, evidence), handoff.skipped (duplicate, cost, unauthorized, confirmed) ou work.avoided (duplicate, cost, maintain, unauthorized). Reuse intent.aligned para consenso confirmado.
+
+Na RC2, uma única chamada substitui a declaração separada de profundidade e saída quando a rota é conhecida. Use `route ID PROFUNDIDADE SAÍDA ENTREGA CAPACIDADE AÇÃO EVIDÊNCIA` no mesmo CLI. Sem texto livre.
+
+- Entrega — answer, decision, diagnosis, design, implementation, verification, experiment, planning.
+- Capacidade — native, istack, pstack, external.
+- Ação — answer, clarify, investigate, delegate, execute, stop.
+- Evidência — obtained, pending, unavailable, unnecessary.
+
+Uma proposta de execução não comprova que ela ocorreu. Use pending ou unavailable se faltar a comprovação solicitada.

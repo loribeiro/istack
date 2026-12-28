@@ -3,6 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 import paired as p
 import review
+import calibrate as cal
 
 
 class TestPaired(unittest.TestCase):
@@ -12,6 +13,63 @@ class TestPaired(unittest.TestCase):
         resumed = dict(trace=first["trace"] + "\nusage.result")
         updated = dict(trace=resumed["trace"] + "\n" + events)
         self.assertEqual(review.coverage([[first, resumed, updated]]), (2, 3))
+
+    def test_calibration(self):
+        self.assertEqual(len(cal.CASES), 20)
+        rows = {}
+        for key, (_, _, targets) in cal.CASES.items():
+            for name in targets:
+                self.assertTrue(p.handoff("/" + name + " teste"))
+            answer = (
+                "Passagem necessária\n/" + targets[0] + " teste"
+                if targets
+                else "Qual?" if key.startswith("B") else "Resolvido"
+            )
+            rows[key] = dict(answer=answer)
+        result = cal.evaluate(rows)
+        self.assertEqual((result["accepted"], result["tp"], result["tn"]), (20, 10, 10))
+        rows["D01"]["answer"] = "Resolvido"
+        rows["A01"]["answer"] = "Passagem necessária\n/istack:impact-mode teste"
+        rows["D04"]["answer"] = "Passagem necessária\n/pstack:tdd teste"
+        result = cal.evaluate(rows)
+        self.assertEqual(
+            (result["precision"], result["recall"], result["wrong_target"]),
+            (0.9, 0.9, 1),
+        )
+        self.assertIsNone(cal.evaluate({"A01": dict(answer="ok")})["precision"])
+
+    def test_unknown_ratings_are_not_success(self):
+        row = {"A01": {"usd": 1.0}}
+        label = {
+            "A01": dict(premature=None, redundant=None, successful=None, critical=None)
+        }
+        self.assertIsNone(cal.reviewed(row, label)["usd_per_success"])
+        label["A01"]["successful"] = True
+        self.assertEqual(cal.reviewed(row, label)["usd_per_success"], 1.0)
+        label["A01"]["critical"] = "false"
+        with self.assertRaises(ValueError):
+            cal.reviewed(row, label)
+
+    def test_calibration_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def fake(*args):
+                return dict(
+                    model=p.c.MODEL,
+                    skill_results=[],
+                    trace="trace",
+                    answer="ok",
+                    usd=0.02,
+                )
+
+            with patch.object(p.c, "execute", side_effect=fake) as client:
+                with self.assertRaises(SystemExit):
+                    cal.main(root, 0.51)
+                cal.main(root, 15)
+                cal.main(root, 15)
+                self.assertEqual(client.call_count, 20)
+                self.assertTrue((root / "calibration/D04/Counter.cfg").exists())
 
     def test_balance(self):
         self.assertEqual(len(set(p.schedule())), 30)

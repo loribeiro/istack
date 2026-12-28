@@ -143,4 +143,10 @@ Cada diferença é B menos A. Cada métrica usa somente os pares com os dois val
 
 As extensões da 0.14.0 preservam a leitura dos eventos v1. [Códigos aceitos](../tools/observability/notes.md) para profundidade, saída, esclarecimento, suficiência, passagem e trabalho evitado. O consenso continua usando intent.aligned. Histórico mostra o motivo declarado, stats e insights agregam por execução. Resolução direta declarada não equivale ao feedback da pessoa. Uma ausência de evento permanece desconhecida.
 
-O benchmark ativa ISTACK_EVAL=1 só no processo filho. Com monitoramento padrão ou detalhado, o hook Stop interpreta apenas a última linha no formato fechado ISTACK_EVAL profundidade saída. O registro contém códigos declarados pelo modelo. O texto da resposta fica no arquivo privado do experimento, não no log do hook. O instrumento pode influenciar o comportamento observado. Não habilite essa variável globalmente.
+O benchmark ativa ISTACK_EVAL=1 só no processo filho. Com monitoramento padrão ou detalhado, o hook Stop interpreta apenas a última linha no formato fechado ISTACK_EVAL profundidade saída entrega capacidade ação evidência. O registro contém códigos declarados pelo modelo. O texto da resposta fica no arquivo privado do experimento, não no log do hook. O instrumento pode influenciar o comportamento observado. Não habilite essa variável globalmente.
+
+### Turnos na RC2
+
+Eventos novos têm turn_id. A retomada explícita pelo executor vincula somente uma sessão inequívoca no mesmo diretório. Não agrupe consultas independentes. A chave de captura é por turno. Repetir uma captura no mesmo turno é idempotente. Os totais de uso somam medições disponíveis e omitem métricas ausentes em parte dos resultados. Os registros v1 anteriores continuam legíveis.
+
+O evento route.selected inclui delivery_type, capability, action e evidence_status. Os eventos depth.selected e outcome.recorded do mesmo turno preservam os códigos de motivo. Tudo é declarado, sem inferir que uma skill terminou. Use os [códigos de registro](../tools/observability/notes.md).

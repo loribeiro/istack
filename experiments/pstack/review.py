@@ -48,7 +48,7 @@ def mask(text):
     return re.sub(r"/?(?:pstack|istack)(?::[a-z0-9-]+)?", "[comando]", text, flags=re.I)
 
 
-def coverage(records):
+def coverage(records, events=("depth.selected", "outcome.recorded")):
     seen = {}
     covered = total = 0
     for flow in records:
@@ -58,8 +58,8 @@ def coverage(records):
                 continue
             total += 1
             key = trace.splitlines()[0]
-            counts = tuple(trace.count(event) for event in ("depth.selected", "outcome.recorded"))
-            prior = seen.get(key, (0, 0))
+            counts = tuple(trace.count(event) for event in events)
+            prior = seen.get(key, (0,) * len(events))
             covered += all(a > b for a, b in zip(counts, prior))
             seen[key] = tuple(max(a, b) for a, b in zip(counts, prior))
     return covered, total
@@ -155,6 +155,10 @@ def report(root, candidate=False):
         )
     if candidate:
         declarations, instrumented = coverage(records)
+        fresh_routes, _ = coverage(records, ("route.selected",))
+        rows.append(
+            f"Rotas completas novas por turno instrumentado · {fresh_routes}/{instrumented}"
+        )
         rows.extend(
             [
                 "",
