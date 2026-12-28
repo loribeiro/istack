@@ -14,7 +14,15 @@ PARTS = (
 NUMBERS = (*PARTS, "total_tokens", "duration_ms", "cost_usd", "context_pct")
 QUESTIONS = ("resolved", "changed", "unnecessary", "reuse")
 ANSWERS = ("yes", "no", "unknown")
+ROUTE = {
+    "delivery_type": "answer decision diagnosis design implementation verification experiment planning".split(),
+    "capability": "native istack pstack external".split(),
+    "action": "answer clarify investigate delegate execute stop".split(),
+    "evidence_status": "obtained pending unavailable unnecessary".split(),
+}
 EXTRA = {
+    **{k: {"enum": values} for k, values in ROUTE.items()},
+    "turn_id": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
     **{k: {"type": "integer", "minimum": 0, "maximum": 10**12} for k in NUMBERS},
     "cost_usd": {"type": "number", "minimum": 0, "maximum": 10**9},
     "context_pct": {"type": "number", "minimum": 0, "maximum": 100},
@@ -27,10 +35,10 @@ EXTRA = {
 def safe(values):
     for name, v in values.items():
         rule = EXTRA[name]
-        if name in QUESTIONS:
-            if v not in ANSWERS:
+        if "enum" in rule:
+            if v not in rule["enum"]:
                 raise ValueError(name)
-        elif name in {"resource", "session_key"}:
+        elif name in {"resource", "session_key", "turn_id"}:
             if (
                 not isinstance(v, str)
                 or len(v) != 32
@@ -74,7 +82,12 @@ def elapsed(data):
 
 
 def result(data):
-    return next((r for r in data if r["event"] == "usage.result"), {})
+    turns = {r.get("turn_id"): r for r in data if r["event"] == "usage.result"}
+    return {
+        k: sum(t[k] for t in turns.values())
+        for k in NUMBERS
+        if turns and all(k in t for t in turns.values())
+    }
 
 
 def repeats(data):

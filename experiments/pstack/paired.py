@@ -121,8 +121,10 @@ def offline():
             CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
             ANTHROPIC_BASE_URL=f"http://127.0.0.1:{server.server_port}",
         )
-        env["ISTACK_EVAL"]="1"
-        server.answer="Teste\nISTACK_EVAL direct resolved"
+        env["ISTACK_EVAL"] = "1"
+        server.answer = (
+            "Teste\nISTACK_EVAL direct resolved answer native answer unnecessary"
+        )
         server.steps = []
         server.requests = []
         work = folder / "work"
@@ -140,7 +142,9 @@ def offline():
             row = c.execute(work, env, "C", prompt, persist=True, resume=sid)
             print(prompt[:18], bool(row["trace"]))
             assert valid(row) and server.requests[-1]["model"] == c.MODEL
-            assert "outcome.recorded" in row["trace"],row["trace"][:600]
+            assert "outcome.recorded" in row["trace"], row["trace"][:600]
+            assert row["trace"].count("route.selected") == (2 if sid else 1)
+            assert row["trace"].count("usage.result") == (2 if sid else 1)
             sid = row["session"]
         server.shutdown()
         print("OK 2 turnos e passagem em nova sessão, histórico e modelo.")

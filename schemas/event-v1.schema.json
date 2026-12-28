@@ -68,6 +68,7 @@
         "handoff.skipped",
         "intent.aligned",
         "outcome.recorded",
+        "route.selected",
         "run.completed",
         "run.interrupted",
         "run.started",
@@ -226,6 +227,48 @@
       "pattern": "^[a-f0-9]{32}$"
     },
     "related_run": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "delivery_type": {
+      "enum": [
+        "answer",
+        "decision",
+        "diagnosis",
+        "design",
+        "implementation",
+        "verification",
+        "experiment",
+        "planning"
+      ]
+    },
+    "capability": {
+      "enum": [
+        "native",
+        "istack",
+        "pstack",
+        "external"
+      ]
+    },
+    "action": {
+      "enum": [
+        "answer",
+        "clarify",
+        "investigate",
+        "delegate",
+        "execute",
+        "stop"
+      ]
+    },
+    "evidence_status": {
+      "enum": [
+        "obtained",
+        "pending",
+        "unavailable",
+        "unnecessary"
+      ]
+    },
+    "turn_id": {
       "type": "string",
       "pattern": "^[a-f0-9]{32}$"
     },

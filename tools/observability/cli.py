@@ -108,6 +108,7 @@ NOTES = set(ADAPTIVE) | {
 }
 EVENTS = NOTES | {
     "run.started",
+    "route.selected",
     "run.interrupted",
     "turn.ended",
     "skill.requested",
@@ -190,8 +191,39 @@ def rows(folder):
     return result
 
 
+def eval_hint():
+    return (
+        "Avaliação sem shell. Termine com uma linha ISTACK_EVAL seguida de seis códigos separados por espaços, na ordem: "
+        + " ".join(
+            "/".join(options)
+            for options in (
+                ("direct", "light", "full"),
+                OUTCOMES,
+                *metrics.ROUTE.values(),
+            )
+        )
+    )
+
+
+def route(t, skill, codes):
+    if (
+        len(codes) != 6
+        or codes[0] not in ("direct", "light", "full")
+        or codes[1] not in OUTCOMES
+    ):
+        raise ValueError("Rota inválida")
+    fields = metrics.safe(dict(zip(metrics.ROUTE, codes[2:])))
+    if t.level == "minimal":
+        return
+    t.emit("route.selected", "reported", skill, extra=fields)
+    t.emit("depth.selected", "reported", skill, codes[0])
+    t.emit("outcome.recorded", "reported", skill, codes[1])
+
+
 def status(data):
     for e in reversed(data):
+        if e["event"] == "turn.resumed":
+            return "run.started"
         if e["event"] in {
             "run.completed",
             "run.interrupted",
@@ -226,7 +258,11 @@ def report(data):
             reason = f"{row['tokens']} tokens"
         if "related_run" in row:
             reason = row["related_run"]
+        if row["event"] == "route.selected":
+            reason = " · ".join(row.get(k, "—") for k in metrics.ROUTE)
         link = row["span_id"][:8]
+        if "turn_id" in row:
+            link += " / " + row["turn_id"][:8]
         if row.get("parent_span_id"):
             link = row["parent_span_id"][:8] + " → " + link
         lines.append(
@@ -299,6 +335,11 @@ class Trace:
         )
         if extra:
             row.update(metrics.safe(extra))
+        row["turn_id"] = (
+            eid
+            if event in {"run.started", "turn.resumed"}
+            else self.data[-1].get("turn_id", self.rid) if self.data else self.rid
+        )
         if parent and self.level != "minimal":
             row["parent_span_id"] = parent
         if skill:
@@ -391,6 +432,25 @@ def hook(msg):
             rid = ""
         explicit = event == "UserPromptSubmit" and skill in SKILLS
         automatic = event == "PreToolUse" and tool == "Skill" and skill in SKILLS
+        if (
+            not rid
+            and event == "UserPromptSubmit"
+            and not explicit
+            and os.environ.get("ISTACK_RESUME_SESSION") == msg["session_id"]
+        ):
+            matches = [
+                data
+                for path in base.glob("runs/*/events.jsonl")
+                if (data := rows(path.parent))
+                and data[0].get("session_key") == digest(msg["session_id"])
+            ]
+            if len(matches) == 1 and status(matches[0]) in {
+                "turn.ended",
+                "run.waiting",
+            }:
+                rid = matches[0][0]["run_id"]
+                session.parent.mkdir(exist_ok=True)
+                atomic(session, json.dumps(rid))
         if explicit and rid:
             prior = Trace(base, rid, level=cfg["level"])
             if status(prior.data) != "run.completed":
@@ -415,12 +475,7 @@ def hook(msg):
                     f"{ROOT}/tools/observability/notes.md. Nunca registre texto livre."
                 )
                 if os.environ.get("ISTACK_EVAL") == "1":
-                    hint = (
-                        "Avaliação sem shell. Termine a resposta com uma linha ISTACK_EVAL <profundidade> <saída>. Escolha um código de cada lista: "
-                        + "/".join(DEPTH)
-                        + " e "
-                        + "/".join(OUTCOMES)
-                    )
+                    hint = eval_hint()
                 print(
                     json.dumps(
                         {
@@ -470,7 +525,11 @@ def hook(msg):
                         {
                             "hookSpecificOutput": {
                                 "hookEventName": event,
-                                "additionalContext": f"istack trace {rid}. Continue o mesmo registro.",
+                                "additionalContext": (
+                                    eval_hint()
+                                    if os.environ.get("ISTACK_EVAL") == "1"
+                                    else f"istack trace {rid}. Continue o mesmo registro."
+                                ),
                             }
                         }
                     )
@@ -488,7 +547,12 @@ def hook(msg):
                         (msg.get("last_assistant_message") or "").strip().splitlines()
                     )
                     parts = lines[-1].split() if lines else []
-                    if (
+                    if len(parts) == 7 and parts[0] == "ISTACK_EVAL":
+                        try:
+                            route(t, t.data[0]["skill"], parts[1:])
+                        except ValueError:
+                            pass
+                    elif (
                         len(parts) == 3
                         and parts[0] == "ISTACK_EVAL"
                         and parts[1] in DEPTH
@@ -595,6 +659,7 @@ def main(argv):
             "status",
             "start",
             "note",
+            "route",
             "resume",
             "history",
             "stats",
@@ -681,7 +746,10 @@ def main(argv):
                     if not fields:
                         raise ValueError("Sem consumo")
                     Trace(base, data[0]["run_id"], level=cfg["level"]).emit(
-                        "usage.result", "observed", key="result", extra=fields
+                        "usage.result",
+                        "observed",
+                        key=data[-1].get("turn_id", "result"),
+                        extra=fields,
                     )
                 else:
                     if len(args) != 5 or not runs:
@@ -772,7 +840,9 @@ def main(argv):
             raise ValueError("Execução ausente")
         t.runtime = t.data[0]["runtime"]
         key = digest(opts.key) if opts.key else None
-        if action == "usage":
+        if action == "route":
+            route(t, t.data[0]["skill"], args[1:])
+        elif action == "usage":
             if not key:
                 raise ValueError("Use --key para identificar a medição incremental")
             t.emit("usage.recorded", "reported", tokens=int(args[1]), key=key)

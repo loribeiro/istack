@@ -253,6 +253,62 @@ class TraceTest(unittest.TestCase):
         with patch("sys.stdin", io.StringIO(json.dumps(result))):
             return self.call("capture")
 
+    def test_resume_usage_per_turn_and_replay(self):
+        self.call("enable")
+        folder = self.begin()
+        self.hook("Stop")
+        self.capture(usage={"input_tokens": 7}, total_cost_usd=0.1)
+        self.call("disable")
+        self.call("enable")
+        with patch.dict(os.environ, ISTACK_RESUME_SESSION="private", ISTACK_EVAL="1"):
+            self.hook("UserPromptSubmit", prompt="PRIVATE_TOKEN")
+            self.hook(
+                "Stop",
+                last_assistant_message="ISTACK_EVAL light resolved decision native answer obtained",
+            )
+        for _ in range(2):
+            self.capture(usage={"input_tokens": 9}, total_cost_usd=0.2)
+        rows = c.rows(folder)
+        usage = [r for r in rows if r["event"] == "usage.result"]
+        self.assertEqual(len(usage), 2)
+        self.assertNotEqual(usage[0]["turn_id"], usage[1]["turn_id"])
+        self.assertEqual(c.metrics.result(rows)["input_tokens"], 16)
+        self.assertAlmostEqual(c.metrics.result(rows)["cost_usd"], 0.3)
+        self.assertNotIn("PRIVATE_TOKEN", str(rows))
+        route = next(r for r in rows if r["event"] == "route.selected")
+        self.assertEqual(route["turn_id"], usage[-1]["turn_id"])
+        self.assertEqual(route["delivery_type"], "decision")
+
+    def test_closed_route_codes(self):
+        self.call("enable")
+        folder = self.begin()
+        with self.assertRaises(ValueError):
+            self.call(
+                "route",
+                folder.name,
+                "light",
+                "blocked",
+                "answer",
+                "external",
+                "PRIVATE",
+                "pending",
+            )
+        self.assertNotIn("route.selected", str(c.rows(folder)))
+        self.call(
+            "route",
+            folder.name,
+            "light",
+            "blocked",
+            "verification",
+            "external",
+            "stop",
+            "unavailable",
+        )
+        self.assertIn(
+            "verification · external · stop · unavailable",
+            self.call("history", folder.name),
+        )
+
     def test_result_private_idempotent_ambiguous(self):
         self.call("enable")
         f = self.begin()

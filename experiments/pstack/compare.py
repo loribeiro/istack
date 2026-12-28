@@ -162,6 +162,7 @@ def execute(work, env, group, prompt, *, persist=False, resume=None, cap=0.50):
         cmd.remove("--no-session-persistence")
     if resume:
         cmd.extend(["--resume", resume])
+        env = dict(env, ISTACK_RESUME_SESSION=resume)
     for directory in GROUPS[group]:
         cmd.extend(["--plugin-dir", str(directory), "--add-dir", str(directory)])
     if group == "C":
