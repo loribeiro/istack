@@ -49,11 +49,14 @@
     "event": {
       "enum": [
         "agent.completed",
+        "agent.sample",
         "agent.started",
         "context.compacted",
+        "context.sample",
         "decision.made",
         "decision.revised",
         "evidence.recorded",
+        "feedback.recorded",
         "guide.loaded",
         "handoff.created",
         "handoff.resumed",
@@ -71,6 +74,7 @@
         "turn.ended",
         "turn.resumed",
         "usage.recorded",
+        "usage.result",
         "verification.completed"
       ]
     },
@@ -89,9 +93,11 @@
         "istack:design-experiment",
         "istack:diagnose-system",
         "istack:evaluate-leverage",
+        "istack:feedback",
         "istack:help",
         "istack:history",
         "istack:impact-mode",
+        "istack:insights",
         "istack:mathematical-modeling",
         "istack:optimize-orchestration",
         "istack:research-analogues",
@@ -203,6 +209,82 @@
     "related_run": {
       "type": "string",
       "pattern": "^[a-f0-9]{32}$"
+    },
+    "input_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "output_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "cache_read_input_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "cache_creation_input_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "total_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "cost_usd": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "context_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "session_key": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "resource": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "resolved": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "changed": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "unnecessary": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "reuse": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
     }
   }
 }

@@ -65,7 +65,7 @@ class Project(unittest.TestCase):
         self.root = Path(tmp.name)
 
     def test_install_twice_and_read_references(self):
-        self.assertEqual(setup.install(self.root), 16)
+        self.assertEqual(setup.install(self.root), 18)
         self.assertEqual(setup.install(self.root), 0)
         base = self.root / ".agents/skills"
         for file in base.glob("*/SKILL.md"):

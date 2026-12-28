@@ -227,3 +227,138 @@ class TraceTest(unittest.TestCase):
                 self.assertIn(c.REASONS[outcome], text)
                 self.assertIn("run.completed", text)
                 self.assertNotIn("| skill.started |", text)
+
+    def capture(self, **kw):
+        result = dict(type="result", session_id="private", result="DO_NOT_SAVE", **kw)
+        with patch("sys.stdin", io.StringIO(json.dumps(result))):
+            return self.call("capture")
+
+    def test_result_private_idempotent_ambiguous(self):
+        self.call("enable")
+        f = self.begin()
+        self.hook("Stop")
+        u = dict(
+            input_tokens=21,
+            output_tokens=4,
+            cache_read_input_tokens=20,
+            cache_creation_input_tokens=2,
+        )
+        for _ in range(2):
+            self.assertEqual(self.capture(usage=u, total_cost_usd=0.05), f.name)
+        data = c.rows(f)
+        self.assertEqual(data[-1]["total_tokens"], 47)
+        self.assertEqual(sum(r["event"] == "usage.result" for r in data), 1)
+        self.assertNotIn("DO_NOT_SAVE", (f / "events.jsonl").read_text())
+        self.begin()
+        with self.assertRaises(ValueError):
+            self.capture(usage=u)
+
+    def test_partial_result_and_numeric_guard(self):
+        self.call("enable")
+        f = self.begin()
+        for bad in [-1, True, "secret", float("inf")]:
+            with self.assertRaises(ValueError):
+                self.capture(usage={"input_tokens": bad})
+        self.capture(usage={"input_tokens": 55})
+        self.assertNotIn("total_tokens", c.metrics.result(c.rows(f)))
+        self.assertIn("input_tokens 55", self.call("stats"))
+
+    def test_feedback_replaces_vote_and_does_not_extend_work(self):
+        self.call("enable")
+        f = self.begin()
+        self.hook("Stop")
+        original = c.metrics.elapsed(c.rows(f))
+        self.capture(usage={"input_tokens": 20}, total_cost_usd=1.25)
+        self.call("feedback", "last", "no", "no", "yes", "no")
+        self.call("feedback", f.name, "yes", "unknown", "no", "yes")
+        self.assertEqual(c.metrics.elapsed(c.rows(f)), original)
+        msg = self.call("insights", "7d")
+        self.assertIn("Resolvido 1/1", msg)
+        self.assertIn("Decisão mudou sem resposta", msg)
+        self.assertIn("USD 1.25", msg)
+        with self.assertRaises(ValueError):
+            self.call("feedback", f.name, "yes", "no", "yes", "free-form")
+        self.assertEqual(len(self.call("export", "7d").splitlines()), 2)
+
+    def test_agent_samples_are_not_run_totals(self):
+        self.call("enable")
+        f = self.begin()
+        self.hook("SubagentStart", agent_id="worker")
+        self.hook(
+            "PostToolUse",
+            tool_name="Skill",
+            tool_input={"skill": "pstack:how"},
+            agent_id="worker",
+            tool_response={"success": True},
+            tool_use_id="load",
+        )
+        self.call(
+            "note",
+            f.name,
+            "evidence.recorded",
+            "pstack:how",
+            "confirmed",
+            "--span",
+            c.digest("load"),
+        )
+        self.hook("SubagentStop", agent_id="worker")
+        self.hook(
+            "PostToolUse",
+            tool_name="Agent",
+            tool_response=dict(
+                agentId="worker",
+                totalDurationMs=120,
+                totalTokens=1234,
+                usage={"input_tokens": 50},
+            ),
+        )
+        data = c.rows(f)
+        self.assertEqual(c.metrics.spans(data)[c.digest("worker")]["duration"], 120)
+        self.assertIn("    - pstack:how", c.report(data))
+        self.assertEqual(c.metrics.assess([data])[1]["pstack:how"]["evidence"], 1)
+        self.assertNotIn("1234", self.call("stats"))
+        self.assertIn("total_tokens=1234", c.report(data))
+
+    def test_window_context_repeats_and_percentiles(self):
+        self.call("enable")
+        f = self.begin()
+        for pct in [11, 33, 18]:
+            c.sample_context(
+                dict(
+                    cwd=os.getcwd(),
+                    session_id="private",
+                    context_window={"used_percentage": pct},
+                )
+            )
+        for i in range(2):
+            self.hook(
+                "PostToolUse",
+                tool_name="Read",
+                tool_use_id=str(i),
+                tool_input=dict(
+                    file_path=str(c.ROOT / "skills/diagnose-system/guide.md")
+                ),
+            )
+        self.assertEqual(c.metrics.repeats(c.rows(f)), (1, 2))
+        self.assertIn("janela (%) 33", self.call("stats"))
+        self.assertEqual(c.metrics.percentile(list(range(1, 101)), 0.95), 95)
+        self.assertIn("Anterior 7 dias", self.call("stats", "7d"))
+        self.assertIn("1 releituras", self.call("insights"))
+
+    def test_queries_do_not_create_records(self):
+        self.call("enable")
+        for action in ["feedback", "insights", "history", "stats"]:
+            self.hook("UserPromptSubmit", prompt="/istack:" + action)
+        self.assertFalse((self.base / "runs").exists())
+        self.assertIn("sem resposta", self.call("insights"))
+
+    def test_paired_comparison_uses_matches_only(self):
+        self.call("enable")
+        ids = [self.call("start", "istack:impact-mode") for _ in range(4)]
+        for rid, answer in zip(ids, ["no", "yes", "unknown", "yes"]):
+            self.call("feedback", rid, answer, "unknown", "unknown", "unknown")
+        output = self.call("compare", *ids)
+        self.assertIn("resolução · pares válidos 1 · média 1.0", output)
+        self.assertIn("tokens · pares válidos 0", output)
+        with self.assertRaises(ValueError):
+            self.call("compare", ids[0], ids[0])

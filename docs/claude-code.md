@@ -1,10 +1,10 @@
 # istack no Claude Code
 
-O marketplace do istack 0.11.0 instala dois plugins do mesmo repositório. O pstack é uma [distribuição adaptada](../vendor/pstack/ORIGIN.md) do upstream 0.15.51. Mantenha ambos habilitados no mesmo escopo.
+O marketplace do istack 0.13.0 instala dois plugins do mesmo repositório. O pstack é uma [distribuição adaptada](../vendor/pstack/ORIGIN.md) do upstream 0.15.51. Mantenha ambos habilitados no mesmo escopo.
 
 | Plugin | Conteúdo verificado no Claude Code 2.1.153 |
 |---|---|
-| `istack@istack` 0.11.0 | 16 skills com o prefixo `/istack:` |
+| `istack@istack` 0.13.0 | 18 skills com o prefixo `/istack:` |
 | `pstack@istack` 0.15.52-istack.1 | 60 skills com o prefixo `/pstack:` e dois agentes |
 
 O istack inclui hooks de [observabilidade opcional](observability.md). Nenhum dos dois declara servidores MCP nesta revisão. A dependência usa o espelho citado acima. Se já instalou outra distribuição do pstack, verifique possíveis duplicações do prefixo `/pstack:` em `/plugin`.
@@ -59,7 +59,7 @@ claude plugin details pstack@istack
 
 ### Como o catálogo funciona
 
-O comando `claude plugin details istack@istack` deve listar 16 skills. A seleção automática fica com `/istack:help` e `/istack:impact-mode`. A linha Skills de `/context` mostra essas duas entradas do istack. As demais estão disponíveis por comando, como `/istack:diagnose-system`. O impact-mode lê somente os guias de que precisa para o trabalho. Veja a [medição de contexto](context.md).
+O comando `claude plugin details istack@istack` deve listar 18 skills. A seleção automática fica com `/istack:help` e `/istack:impact-mode`. A linha Skills de `/context` mostra essas duas entradas do istack. As demais estão disponíveis por comando, como `/istack:diagnose-system`. O impact-mode lê somente os guias de que precisa para o trabalho. Veja a [medição de contexto](context.md).
 
 ### Escolha uma skill com a ajuda
 
@@ -74,7 +74,7 @@ Abra `/istack:help` sem argumentos para ver como começar. Você também pode pe
 
 ### Refine um problema com o help
 
-Na versão 0.11.0, a ajuda combina entrevista, refinamento e seleção de um comando. O catálogo e as comparações continuam disponíveis diretamente. O bloco para copiar conserva o pedido original e distingue as respostas da entrevista. Trechos sensíveis são omitidos. A ajuda termina antes da execução.
+Na versão 0.13.0, a ajuda combina entrevista, refinamento e seleção de um comando. O catálogo e as comparações continuam disponíveis diretamente. O bloco para copiar conserva o pedido original e distingue as respostas da entrevista. Trechos sensíveis são omitidos. A ajuda termina antes da execução.
 
 - **Adaptativo** é o padrão. Se uma resposta puder mudar a abordagem, o help pergunta uma coisa por vez. Um pedido suficientemente claro já recebe o comando.
 - **Grill-me** explora uma decisão por vez e espera você confirmar a síntese. Se corrigir algo, ele atualiza a síntese antes de seguir. Em pedidos completos pode ir direto à confirmação.

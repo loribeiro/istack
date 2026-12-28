@@ -1,6 +1,6 @@
 # istack
 
-Um conjunto de 16 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. Use **/istack:help** no Claude Code ou **$help** no Codex para escolher um comando. Para conduzir a análise, comece por **/istack:impact-mode** ou **$impact-mode**.
+Um conjunto de 18 skills para escolher intervenções de engenharia, verificar os resultados e preservar o que vale reutilizar. Use **/istack:help** no Claude Code ou **$help** no Codex para escolher um comando. Para conduzir a análise, comece por **/istack:impact-mode** ou **$impact-mode**.
 
 ## Claude Code
 
@@ -17,6 +17,8 @@ Desde 0.9.0 o marketplace inclui a [distribuição local do pstack](vendor/pstac
 ### Histórico opcional
 
 Use `/istack:history enable standard` no diretório do projeto para registrar chamadas e justificativas categóricas. Consulte `/istack:history last` e `/istack:stats 30d`. Desative com `/istack:history disable`. Os dados ficam em ~/.istack e o registro começa desligado. Veja [privacidade, cobertura e uso no Codex](docs/observability.md).
+
+Avalie uma execução com `/istack:feedback last` e consulte `/istack:insights 14d` para examinar resultados e hipóteses de melhoria. Use `/istack:stats 14d` para comparar com os 14 dias anteriores. A [medição de consumo](docs/observability.md#consumo-e-custo) depende dos campos fornecidos pelo cliente.
 
 ### O que entra no contexto
 
@@ -47,7 +49,7 @@ Para alinhar a intenção e seguir direto para o trabalho autorizado, use `/ista
 
 Para conhecer o catálogo, use `/istack:help Liste as skills`. No Codex, substitua `/istack:help` por `$help`. Veja [exemplos de conversa](skills/help/references/examples.md).
 
-Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para limitar a instalação ao projeto, verificar as 16 skills, atualizar ou remover o plugin. O impact-mode pode chamar as especialidades liberadas dentro do escopo autorizado.
+Consulte o [guia de instalação no Claude Code](docs/claude-code.md) para limitar a instalação ao projeto, verificar as 18 skills, atualizar ou remover o plugin. O impact-mode pode chamar as especialidades liberadas dentro do escopo autorizado.
 
 ## Codex e exemplos locais
 
@@ -101,4 +103,4 @@ Para incluir as 60 skills locais do pstack no Codex, rode `python3 tools/setup.p
 
 O [piloto de refinamento](evals/intent/results.md) comparou o pedido original, a versão 0.6.0 e a 0.7.0 nos mesmos três casos. As decisões coincidiram.
 
-As 16 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Na [segunda rodada](evals/round2.md), oito sessões decidiram corretamente entre comprar capacidade e consolidar trabalho repetido. O controle também acertou. Na [avaliação das quatro especialidades](evals/science/results.md), três atenderam a todos os critérios iniciais. A pesquisa teve um resultado parcial e uma nova sessão com um caso de múltiplas reservas. Ainda não há evidência de ganho de produtividade em projetos reais ou execução completa de PRs com pstack.
+As 18 skills foram verificadas estruturalmente. A suíte cobre instalação, revisão do checkout, referências e simulação. O piloto comportamental abrange dois pedidos. Na [segunda rodada](evals/round2.md), oito sessões decidiram corretamente entre comprar capacidade e consolidar trabalho repetido. O controle também acertou. Na [avaliação das quatro especialidades](evals/science/results.md), três atenderam a todos os critérios iniciais. A pesquisa teve um resultado parcial e uma nova sessão com um caso de múltiplas reservas. Ainda não há evidência de ganho de produtividade em projetos reais ou execução completa de PRs com pstack.

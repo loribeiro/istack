@@ -120,6 +120,10 @@ def run(home, server):
         server.requests = []
         server.steps = steps
         out = cli('-p', '--model', 'sonnet', '--no-session-persistence', *args, prompt)
+        if '--output-format' in args:
+            result = json.loads(out)
+            subprocess.run(command+['capture'],cwd=work,env=env,text=True,input=out,check=True)
+            out = result['result']
         calls = server.requests
         assert out.strip() == 'probe-end' and len(calls) == len(steps)+1
         first = calls[0]
@@ -150,11 +154,12 @@ def run(home, server):
                 run_trace('note',rid,'skill.selected','pstack:how','cause')
         server.on_request = declare
         req, _ = probe(prompt, [('Read',dict(file_path=str(local/'skills/diagnose-system/guide.md'))),
-                                ('Skill',dict(skill='pstack:how',args='TEST_PRIVATE_987'))], '--add-dir', str(local), '--allowedTools','Read','Skill','--')
+                                ('Skill',dict(skill='pstack:how',args='TEST_PRIVATE_987'))], '--output-format','json','--add-dir', str(local), '--allowedTools','Read','Skill','--')
         report = run_trace('history','last')
         print(report)
         assert 'istack trace' in json.dumps(req['messages'])
         assert 'guide.loaded' in report and 'skill.started' in report and 'turn.ended' in report
+        assert 'usage.result' in report and 'input_tokens=' in report
         assert 'TEST_PRIVATE_987' not in report
         assert 'identificar a causa' in report and 'reported' in report
         server.on_request = None

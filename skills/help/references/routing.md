@@ -3,6 +3,8 @@
 Responda dúvidas diretamente, sem entrevista. Para o catálogo completo, inclua help e agrupe os comandos por finalidade com o prefixo do ambiente. Corrija nomes inexistentes. Consulte detalhes apenas quando necessários para explicar um comando.
 
 - Orientação → help
+- Avaliar uma execução → [feedback](../../feedback/SKILL.md)
+- Investigar eficácia → [insights](../../insights/SKILL.md)
 - Histórico e configuração local → [history](../../history/SKILL.md)
 - Estatísticas locais → [stats](../../stats/SKILL.md)
 - Decidir se vale intervir → [impact-mode](../../impact-mode/SKILL.md)

@@ -16,6 +16,12 @@ import tempfile
 import time
 import uuid
 
+if __package__:
+    from . import metrics
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import metrics
+
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]
 SKILLS = {
@@ -23,7 +29,7 @@ SKILLS = {
     for prefix, folder in (("istack", ROOT), ("pstack", ROOT / "vendor/pstack"))
     for p in (folder / "skills").glob("*/SKILL.md")
 }
-QUERIES = {"istack:history", "istack:stats"}
+QUERIES = {"istack:history", "istack:stats", "istack:feedback", "istack:insights"}
 REASONS = {
     "intent": "alinhar intenção",
     "cause": "identificar a causa",
@@ -79,6 +85,10 @@ EVENTS = NOTES | {
     "context.compacted",
     "usage.recorded",
     "turn.resumed",
+    "feedback.recorded",
+    "agent.sample",
+    "usage.result",
+    "context.sample",
 }
 ID = re.compile(r"[0-9a-f]{32}")
 MODES = {"minimal", "standard", "detailed"}
@@ -160,7 +170,9 @@ def status(data):
 
 def report(data):
     first = data[0]
-    elapsed = max(0, data[-1]["time_ms"] - first["time_ms"])
+    elapsed = metrics.elapsed(data)
+    if elapsed is None:
+        elapsed = "—"
     counts = Counter(e["event"] for e in data)
     lines = [
         f"# istack · {first['run_id']}",
@@ -194,7 +206,7 @@ def report(data):
         "Traços sem motivo declarado ficam em branco. O intervalo pode incluir espera humana.",
         "",
     ]
-    return "\n".join(lines)
+    return "\n".join(lines + metrics.tree(data))
 
 
 class Trace:
@@ -218,6 +230,7 @@ class Trace:
         key=None,
         related=None,
         tokens=None,
+        extra=None,
     ):
         if event not in EVENTS or source not in {"observed", "reported", "derived"}:
             raise ValueError("Evento inválido")
@@ -248,6 +261,8 @@ class Trace:
             source=source,
             span_id=span or self.rid,
         )
+        if extra:
+            row.update(metrics.safe(extra))
         if parent and self.level != "minimal":
             row["parent_span_id"] = parent
         if skill:
@@ -350,7 +365,12 @@ def hook(msg):
             session.parent.mkdir(exist_ok=True)
             atomic(session, json.dumps(rid))
             t = Trace(base, rid, level=cfg["level"])
-            t.emit("run.started", "observed", skill)
+            t.emit(
+                "run.started",
+                "observed",
+                skill,
+                extra={"session_key": digest(msg["session_id"])},
+            )
             if explicit:
                 t.emit("skill.requested", "observed", skill)
             if cfg["level"] != "minimal":
@@ -419,12 +439,37 @@ def hook(msg):
                 if event == "SessionEnd":
                     t.emit("run.interrupted", "observed")
                 elif (
-                    status(t.data) != "run.waiting"
-                    or t.data[-1]["event"] != "run.waiting"
+                    next(
+                        (
+                            e["event"]
+                            for e in reversed(t.data)
+                            if e["event"] in {"run.waiting", "turn.resumed"}
+                        ),
+                        None,
+                    )
+                    != "run.waiting"
                 ):
                     t.emit("turn.ended", "observed")
             if event == "SessionEnd" or status(t.data) != "run.waiting":
                 session.unlink(missing_ok=True)
+        elif tool in {"Agent", "Task"} and event == "PostToolUse":
+            reply = msg.get("tool_response") or {}
+            child = reply.get("agentId")
+            if child and reply.get("status") != "async_launched":
+                fields = metrics.usage(reply)
+                if "totalDurationMs" in reply:
+                    fields["duration_ms"] = reply["totalDurationMs"]
+                if "totalTokens" in reply:
+                    fields["total_tokens"] = reply["totalTokens"]
+                if fields:
+                    t.emit(
+                        "agent.sample",
+                        "observed",
+                        span=digest(child),
+                        parent=agent or rid,
+                        key=key,
+                        extra=fields,
+                    )
         elif event in {"SubagentStart", "SubagentStop"} and agent:
             t.emit(
                 "agent.started" if event == "SubagentStart" else "agent.completed",
@@ -453,11 +498,30 @@ def hook(msg):
                 t.emit(
                     "guide.loaded",
                     "observed",
-                    name,
+                    extra={"resource": digest(str(Path(args["file_path"]).resolve()))},
+                    skill=name,
                     span=span,
                     parent=agent or rid,
                     key=key,
                 )
+
+
+def sample_context(msg):
+    base = directory(msg["cwd"])
+    cfg = read(base / "config.json", {})
+    if not cfg.get("enabled"):
+        return
+    with locked(base):
+        if not read(base / "config.json", {}).get("enabled"):
+            return
+        rid = read(base / "sessions" / digest(msg["session_id"]), "")
+        pct = msg["context_window"].get("used_percentage")
+        if rid and pct is not None:
+            t = Trace(base, rid, level=cfg["level"])
+            if t.data and pct > max(
+                (r.get("context_pct", -1) for r in t.data), default=-1
+            ):
+                t.emit("context.sample", "observed", extra={"context_pct": pct})
 
 
 def main(argv):
@@ -475,12 +539,18 @@ def main(argv):
             "stats",
             "usage",
             "cleanup",
+            "capture",
+            "feedback",
+            "export",
+            "compare",
+            "insights",
         ],
     )
     parser.add_argument("args", nargs="*")
     parser.add_argument("--days", type=int, default=30)
     parser.add_argument("--runtime", choices=["codex", "claude-code"], default="codex")
     parser.add_argument("--key")
+    parser.add_argument("--span")
     opts = parser.parse_args(argv)
     action, args = opts.action, opts.args
     base = directory(os.getcwd())
@@ -508,11 +578,62 @@ def main(argv):
         if action in {"enable", "disable", "status", "cleanup"}:
             print(json.dumps(cfg))
             return
-        if action in {"history", "stats"}:
+        if action in {
+            "history",
+            "stats",
+            "feedback",
+            "export",
+            "compare",
+            "insights",
+            "capture",
+        }:
             runs = [rows(f.parent) for f in base.glob("runs/*/events.jsonl")]
             runs = sorted(
                 filter(bool, runs), key=lambda r: r[0]["time_ms"], reverse=True
             )
+            if action == "compare":
+                metrics.compare(runs, args)
+                return
+            if action in {"feedback", "capture"}:
+                if not cfg.get("enabled"):
+                    raise ValueError("Registro desativado")
+                if action == "capture":
+                    obj = json.load(sys.stdin)
+                    if (
+                        not isinstance(obj, dict)
+                        or obj.get("type") != "result"
+                        or not isinstance(obj.get("session_id"), str)
+                        or not obj["session_id"]
+                    ):
+                        raise ValueError("Resultado ausente")
+                    matches = [
+                        r
+                        for r in runs
+                        if r[0].get("session_key") == digest(obj["session_id"])
+                    ]
+                    if len(matches) != 1:
+                        raise ValueError("Sessão ambígua")
+                    data = matches[0]
+                    fields = metrics.usage(obj)
+                    if "total_cost_usd" in obj:
+                        fields["cost_usd"] = obj["total_cost_usd"]
+                    if not fields:
+                        raise ValueError("Sem consumo")
+                    Trace(base, data[0]["run_id"], level=cfg["level"]).emit(
+                        "usage.result", "observed", key="result", extra=fields
+                    )
+                else:
+                    if len(args) != 5 or not runs:
+                        raise ValueError("Faltam respostas")
+                    data = runs[0] if args[0] == "last" else Trace(base, args[0]).data
+                    if not data:
+                        raise ValueError("Sem execução")
+                    fields = dict(zip(metrics.QUESTIONS, args[1:]))
+                    Trace(
+                        base, data[0]["run_id"], data[0]["runtime"], cfg["level"]
+                    ).emit("feedback.recorded", "reported", extra=fields)
+                print(data[0]["run_id"])
+                return
             if action == "history":
                 if not args:
                     for data in runs[:20]:
@@ -532,7 +653,7 @@ def main(argv):
                     print("Sem execuções.")
                 return
             target = None
-            if args and args[0] == "skill":
+            if args and args[0] == "skill" and action == "stats":
                 target = args[1]
                 if ":" not in target:
                     target = next((s for s in SKILLS if s.endswith(":" + target)), "")
@@ -540,30 +661,31 @@ def main(argv):
                     raise ValueError("Skill desconhecida")
             elif args:
                 opts.days = int(args[0].removesuffix("d"))
-            cutoff = (time.time() - opts.days * 86400) * 1000
-            runs = [
-                r
-                for r in runs
-                if r[0]["time_ms"] >= cutoff
-                and (not target or any(e.get("skill") == target for e in r))
-            ]
-            selected = [
-                e for r in runs for e in r if not target or e.get("skill") == target
-            ]
-            print("Execuções", len(runs), "· período em dias", opts.days)
-            for key, n in sorted(
-                Counter(
-                    (e.get("skill", "—"), e["event"], e["source"]) for e in selected
-                ).items()
-            ):
-                print(*key, n)
-            durations = [r[-1]["time_ms"] - r[0]["time_ms"] for r in runs]
-            print(
-                "Intervalo médio em ms",
-                round(sum(durations) / len(runs)) if durations else "—",
-            )
-            measured = [e["tokens"] for e in selected if "tokens" in e]
-            print("Tokens declarados", sum(measured) if measured else "indisponíveis")
+            if not 1 <= opts.days <= 3650:
+                raise ValueError("Período inválido")
+            now = time.time() * 1000
+            period = opts.days * 86400000
+
+            def window(index):
+                return [
+                    r
+                    for r in runs
+                    if now - (index + 1) * period
+                    <= r[0]["time_ms"]
+                    < now - index * period
+                    and (not target or any(e.get("skill") == target for e in r))
+                ]
+
+            if action == "stats" and opts.days * 2 > cfg["retention_days"]:
+                print("A retenção configurada pode cortar a janela anterior.")
+            if action == "export":
+                metrics.export(window(0))
+            elif action == "insights":
+                metrics.insights(window(0))
+            else:
+                for i in (0, 1):
+                    print(("Atual", "Anterior")[i], opts.days, "dias")
+                    metrics.summary(window(i), target)
             return
         if not cfg.get("enabled"):
             return
@@ -597,11 +719,19 @@ def main(argv):
             if args[1] not in NOTES or len(args) != 4 or not args[2] or not args[3]:
                 raise ValueError("Use note ID EVENTO SKILL MOTIVO")
             span = None
-            if args[1] == "skill.selected":
+            if opts.span:
+                if args[1] == "skill.selected" or not any(
+                    e["span_id"] == opts.span and e.get("skill") == args[2]
+                    for e in t.data
+                ):
+                    raise ValueError("Vínculo incompatível")
+                span = opts.span
+            elif args[1] == "skill.selected":
                 span = new_id()
             elif args[1] in {
                 "skill.completed",
                 "skill.failed",
+                "decision.revised",
                 "evidence.recorded",
                 "verification.completed",
             }:
@@ -628,9 +758,9 @@ def main(argv):
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1:] == ["hook"]:
+    if sys.argv[1:] in (["hook"], ["context"]):
         try:
-            hook(json.load(sys.stdin))
+            (hook if sys.argv[1] == "hook" else sample_context)(json.load(sys.stdin))
         except Exception:
             # Fail open. Raw payloads and exception messages must never reach logs.
             pass

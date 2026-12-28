@@ -1,4 +1,4 @@
-# Histórico local do istack 0.11.0
+# Histórico local do istack 0.13.0
 
 O registro começa desativado. Ative no diretório do projeto a partir do qual inicia o Claude Code. O diretório de trabalho determina o histórico. Subpastas, worktrees e clones distintos têm configurações distintas. Os scripts usam Python 3.10+ em macOS ou Linux.
 
@@ -8,6 +8,8 @@ O registro começa desativado. Ative no diretório do projeto a partir do qual i
 /istack:history enable standard
 /istack:impact-mode Investigue por que o teste do cache falha. Apenas análise.
 /istack:history last
+/istack:feedback last
+/istack:insights 14d
 /istack:history
 /istack:stats 30d
 /istack:stats skill statechart
@@ -51,9 +53,9 @@ O registro começa em um comando explícito do istack ou pstack, ou em PreToolUs
 | Seleção, motivo, conclusão e decisão | Declaração por CLI | Declaração por CLI |
 | Subagente e compactação | Adaptadores testados com eventos sintéticos, dependem do cliente | Sem captura automática |
 | Erros | Quando PostToolUseFailure chegar. Uma recusa pode ocorrer antes de qualquer hook | Declaração |
-| Tokens | Somente medição incremental informada com chave única | Mesmo procedimento |
+| Tokens | Resultado JSON opcional e amostras de agente quando disponíveis | Medição incremental declarada com chave única |
 
-A CLI do Codex testada foi 0.0.2505291458. Não foi demonstrado suporte local a hooks equivalentes. Subagentes com outro diretório ou outra sessão podem ficar fora do relatório. O coletor não lê transcrições, não calcula custo financeiro e não atribui tokens automaticamente a skills. Estatísticas descritivas não demonstram eficácia causal. O modelo pode omitir declarações e a execução pode proibir chamadas ao shell.
+A CLI do Codex testada foi 0.0.2505291458. Não foi demonstrado suporte local a hooks equivalentes. Subagentes com outro diretório ou outra sessão podem ficar fora do relatório. O coletor não lê transcrições, usa somente o custo informado pelo cliente e não atribui tokens automaticamente a skills. Estatísticas descritivas não demonstram eficácia causal. O modelo pode omitir declarações e a execução pode proibir chamadas ao shell.
 
 ## CLI e Codex
 
@@ -92,3 +94,47 @@ python3 experiments/pstack/trace_cost.py
 ```
 
 O teste de integração usa perfil temporário e respostas locais programadas. Valida ativação, seleção declarada, leitura, carregamento, encerramento e desativação. Não mede a qualidade das justificativas de um modelo real. O teste de tempo mede 40 processos Python locais com eventos sintéticos e diretório temporário. Não inclui o tempo do host, inferência ou concorrência sustentada.
+
+## Consumo e custo
+
+No modo de impressão do Claude Code, é possível importar automaticamente a medição de uma execução por sessão com o comando abaixo, após habilitar o histórico. Use a variável cli definida anteriormente. Execute em um diretório de teste autorizado. O comando chama o modelo configurado e pode consumir créditos. A saída exibida é o ID da execução. O texto da resposta passa pelo coletor em memória e é descartado.
+
+```sh
+claude -p --output-format json '/istack:impact-mode Analise o cache sem alterar arquivos' | python3 -IB "$cli" capture
+python3 -IB "$cli" history last
+```
+
+O coletor exige um único resultado JSON e exatamente uma execução com o identificador pseudonimizado da sessão. Não use sessões retomadas ou compartilhadas para essa medição. Um segundo envio para a mesma execução não soma tokens de novo. Os campos registrados são entrada nova, saída, leitura e criação de cache, além do custo em USD quando informado. O total exige os quatro componentes. O valor em USD vem do cliente e pode divergir da cobrança do plano. As medições manuais ficam separadas. O relatório nunca soma amostras de agentes ao resultado do cliente.
+
+No modo interativo, o coletor não recebe o total da conversa por padrão. Para observar a ocupação da janela, um script de statusLine existente pode enviar uma cópia do JSON recebido à entrada padrão de `python3 -IB "$cli" context`, com o caminho absoluto configurado no próprio script. Preserve a saída visual original. O comando registra somente novos máximos de context_window.used_percentage para a execução ativa. A instalação não configura nem substitui a barra. Essa interface foi testada com entradas sintéticas.
+
+Um PostToolUse de Agent pode trazer o tempo total e tokens apenas da última requisição. Agentes em segundo plano podem não fornecer sequer essa amostra. A árvore apresenta vínculos identificados pelo cliente. Para declarações de resultados de uma skill simultânea, informe `--span ID_COMPLETO` em note com o span_id do JSONL. Sem esse campo o registro usa o vínculo mais recente da mesma skill. Ausência de identificação impede atribuição segura. O tempo de uma capacidade exige início e fim associados ou duração explícita. O tempo da execução exclui avaliações e importações posteriores.
+
+## Feedback e interpretação
+
+Use `/istack:feedback last` ou o ID de uma execução. As quatro perguntas opcionais cobrem resolução, mudança de decisão, etapa dispensável e reutilização. A ordem também vale para a CLI.
+
+```sh
+python3 -IB "$cli" feedback "$id" yes no unknown yes
+python3 -IB "$cli" stats 14d
+python3 -IB "$cli" insights 14d
+python3 -IB "$cli" export 14d > resumo.csv
+```
+
+O CSV vai à saída padrão. Escolha um arquivo novo e mantenha-o privado. O export não inclui prompts nem transcrições. O último voto de cada execução substitui anteriores nas contagens. Respostas desconhecidas ficam fora do denominador. Um voto novo substitui as quatro respostas. Resultado útil é definido aqui como resolução declarada pela pessoa. Custo por resolução divide o custo de todos os casos com custo e resposta conhecida pela quantidade de casos resolvidos nesse subconjunto.
+
+Stats compara janelas adjacentes com a mesma duração pelo início da execução. A retenção padrão de 30 dias comporta dois períodos de 14 dias. As janelas podem ter dados incompletos. O p50 e o p95 usam a posição inteira superior na amostra ordenada. Releituras são acessos adicionais ao mesmo caminho de guia na mesma execução, mesmo que o arquivo tenha mudado.
+
+Insights conta uma vez por execução e por skill cada categoria de seleção, guia, início, conclusão, evidência, revisão ou falha. Conclusão, evidência e revisão exigem vínculo com um início observado. Seleções sem início vinculado contam vínculos individuais. A falta de um evento pode indicar uso de guia, indisponibilidade de hooks ou ausência de declaração. As sugestões são heurísticas de investigação e não modificam políticas. Compare custos de delegação apenas em tarefas de dificuldade equivalente.
+
+## Experimento pareado
+
+1. Escolha casos reproduzíveis, por exemplo um erro de recência em LRU e uma fila de CI com mudança no contador. Fixe versão, modelo, critérios de aceite, permissões e estado inicial.
+2. Execute cada caso em duas sessões isoladas. Compare a rota A atual com uma única alteração B, como pedir uma entrevista explícita. Alterne qual roda primeiro e registre os dois IDs. Use a mesma interface de medição e evite reutilizar respostas.
+3. Avalie o resultado sem revelar a rota, com o mesmo teste ou rubrica. Registre feedback e compare pares distintos.
+
+```sh
+python3 -IB "$cli" compare "$a1" "$b1" "$a2" "$b2"
+```
+
+Cada diferença é B menos A. Cada métrica usa somente os pares com os dois valores disponíveis. A resolução usa 1 para sim e 0 para não. A comparação é descritiva e não garante equivalência das entradas nem significância estatística. A suíte verifica o cálculo com dados sintéticos. Ainda não há experimento com usuários reais.
