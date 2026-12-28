@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "event_id",
+    "span_id",
+    "timestamp",
+    "time_ms",
+    "runtime",
+    "version",
+    "event",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "span_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "time_ms": {
+      "type": "integer"
+    },
+    "runtime": {
+      "enum": [
+        "codex",
+        "claude-code"
+      ]
+    },
+    "version": {
+      "type": "string"
+    },
+    "event": {
+      "enum": [
+        "agent.completed",
+        "agent.started",
+        "context.compacted",
+        "decision.made",
+        "decision.revised",
+        "evidence.recorded",
+        "guide.loaded",
+        "handoff.created",
+        "handoff.resumed",
+        "intent.aligned",
+        "run.completed",
+        "run.interrupted",
+        "run.started",
+        "run.waiting",
+        "skill.completed",
+        "skill.failed",
+        "skill.requested",
+        "skill.selected",
+        "skill.skipped",
+        "skill.started",
+        "turn.ended",
+        "turn.resumed",
+        "usage.recorded",
+        "verification.completed"
+      ]
+    },
+    "source": {
+      "enum": [
+        "observed",
+        "reported",
+        "derived"
+      ]
+    },
+    "skill": {
+      "enum": [
+        "istack:abstract-problem",
+        "istack:capitalize",
+        "istack:challenge-the-problem",
+        "istack:design-experiment",
+        "istack:diagnose-system",
+        "istack:evaluate-leverage",
+        "istack:help",
+        "istack:history",
+        "istack:impact-mode",
+        "istack:mathematical-modeling",
+        "istack:optimize-orchestration",
+        "istack:research-analogues",
+        "istack:simulate",
+        "istack:specify-behavior",
+        "istack:stats",
+        "istack:verify-impact",
+        "pstack:architect",
+        "pstack:arena",
+        "pstack:automate-me",
+        "pstack:benchmark-checklist",
+        "pstack:blast-radius",
+        "pstack:bro",
+        "pstack:correct",
+        "pstack:create-formal-verification-skill",
+        "pstack:create-verification-skill",
+        "pstack:figure-it-out",
+        "pstack:how",
+        "pstack:in-your-own-words",
+        "pstack:interrogate",
+        "pstack:ketchup",
+        "pstack:ketchup-video",
+        "pstack:maintain-formal-verification-skill",
+        "pstack:maintain-verification-skill",
+        "pstack:make-bot-ui",
+        "pstack:no-comments",
+        "pstack:no-prose",
+        "pstack:poteto-help",
+        "pstack:poteto-mode",
+        "pstack:principle-attack-the-premise",
+        "pstack:principle-boundary-discipline",
+        "pstack:principle-build-the-lever",
+        "pstack:principle-encode-lessons-in-structure",
+        "pstack:principle-exhaust-the-design-space",
+        "pstack:principle-experience-first",
+        "pstack:principle-explain-the-number",
+        "pstack:principle-fix-root-causes",
+        "pstack:principle-foundational-thinking",
+        "pstack:principle-guard-the-context-window",
+        "pstack:principle-laziness-protocol",
+        "pstack:principle-make-operations-idempotent",
+        "pstack:principle-migrate-callers-then-delete-legacy-apis",
+        "pstack:principle-minimize-reader-load",
+        "pstack:principle-model-the-domain",
+        "pstack:principle-never-block-on-the-human",
+        "pstack:principle-outcome-oriented-execution",
+        "pstack:principle-prove-it-works",
+        "pstack:principle-redesign-from-first-principles",
+        "pstack:principle-separate-before-serializing-shared-state",
+        "pstack:principle-sequence-verifiable-units",
+        "pstack:principle-subtract-before-you-add",
+        "pstack:principle-test-behavior-not-implementation",
+        "pstack:principle-type-system-discipline",
+        "pstack:recall",
+        "pstack:reflect",
+        "pstack:reframe",
+        "pstack:setup-pstack",
+        "pstack:sharpen",
+        "pstack:show-me-your-work",
+        "pstack:statechart",
+        "pstack:swarm",
+        "pstack:tdd",
+        "pstack:teach",
+        "pstack:technical-writing",
+        "pstack:typescript-best-practices",
+        "pstack:unslop",
+        "pstack:why"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "alternatives",
+        "cause",
+        "change",
+        "confirmed",
+        "cost",
+        "counterexample",
+        "defer",
+        "delegation",
+        "design",
+        "duplicate",
+        "evidence",
+        "failed",
+        "impact",
+        "implementation",
+        "insufficient",
+        "intent",
+        "invariant",
+        "maintain",
+        "measurement",
+        "passed",
+        "refuted",
+        "regression",
+        "reuse",
+        "risk",
+        "scope",
+        "unauthorized"
+      ]
+    },
+    "tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "parent_span_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "related_run": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    }
+  }
+}

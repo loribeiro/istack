@@ -1,7 +1,7 @@
 {
   "name": "istack",
-  "version": "0.10.0",
-  "description": "Impact Stack reúne 14 skills para diagnosticar problemas de engenharia, modelar decisões, testar hipóteses e verificar o impacto de mudanças.",
+  "version": "0.11.0",
+  "description": "Impact Stack reúne 16 skills para diagnosticar problemas de engenharia, modelar decisões, testar hipóteses e verificar o impacto de mudanças.",
   "author": {
     "name": "loribeiro",
     "url": "https://github.com/loribeiro"

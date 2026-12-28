@@ -69,3 +69,7 @@ O teste mantém o pstack ligado, mede o catálogo com o istack desligado e ligad
 ## Entrevista e passagem na versão 0.10.0
 
 O catálogo inicial permaneceu igual. No caminho simples, o help lê 293 tokens de entrada e 137 do guia compartilhado, totalizando 430 em quick. Com entrevista, são 896 tokens de instruções. O impact-mode começa com 705 e lê os guias necessários conforme o caso. O custo de cada turno da conversa e o de ferramentas ficam fora dessas estimativas estáticas. Compare com a versão anterior usando `python3 tools/context_budget.py --base f320863`.
+
+## Registro opcional na versão 0.11.0
+
+O catálogo continua em cerca de 338 tokens adicionais no Claude Code. History e stats têm invocação manual. O corpo do impact-mode passou de 705 para 732 tokens estáticos. O help simples passou de 430 para 457. A entrevista soma 923. Com registro ativado, a indicação do ID, a leitura das instruções de registro e as chamadas do agente têm custo variável adicional. O teste com 40 processos do coletor registrou mediana de 41,8 ms e p95 de 44,3 ms no ambiente local. Veja a [metodologia](observability.md).

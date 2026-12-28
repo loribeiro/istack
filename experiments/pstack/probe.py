@@ -1,6 +1,7 @@
 """Isolated Claude Code transport probe. No live model, credentials or user project."""
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -50,6 +51,8 @@ class Endpoint(BaseHTTPRequestHandler):
             return
         self.server.requests.append(req)
         n = len(self.server.requests)
+        if getattr(self.server, "on_request", None):
+            self.server.on_request(n, req)
         block = dict(type='text', text='probe-end')
         if n <= len(self.server.steps):
             tool, args = self.server.steps[n-1]
@@ -103,6 +106,7 @@ def run(home, server):
     print([(p['id'], p['version'], p['enabled']) for p in plugins])
     installed = Path(next(p['installPath'] for p in plugins if p['id']=='pstack@istack'))
     assert (installed/'ORIGIN.md').read_bytes()==(DEST/'ORIGIN.md').read_bytes()
+    local = Path(next(p['installPath'] for p in plugins if p['id']=='istack@istack'))
     src = work/'cache.py'
     src.write_text(SOURCE)
     def test():
@@ -131,6 +135,33 @@ def run(home, server):
         if results:
             print(str(results[-1].get('content'))[:155])
         return first, results
+
+    if '--trace' in sys.argv:
+        command = [sys.executable, '-IB', local/'tools/observability/cli.py']
+        def run_trace(*args):
+            return subprocess.check_output(command+list(args),cwd=work,env=env,text=True)
+        prompt = '/istack:impact-mode Analise o cache. TEST_PRIVATE_987'
+        probe(prompt, [])
+        assert not (home/'.istack').exists()
+        run_trace('enable')
+        def declare(n, request):
+            if n == 1:
+                rid = re.search(r'istack trace ([a-f0-9]{32})',json.dumps(request['messages']))[1]
+                run_trace('note',rid,'skill.selected','pstack:how','cause')
+        server.on_request = declare
+        req, _ = probe(prompt, [('Read',dict(file_path=str(local/'skills/diagnose-system/guide.md'))),
+                                ('Skill',dict(skill='pstack:how',args='TEST_PRIVATE_987'))], '--add-dir', str(local), '--allowedTools','Read','Skill','--')
+        report = run_trace('history','last')
+        print(report)
+        assert 'istack trace' in json.dumps(req['messages'])
+        assert 'guide.loaded' in report and 'skill.started' in report and 'turn.ended' in report
+        assert 'TEST_PRIVATE_987' not in report
+        assert 'identificar a causa' in report and 'reported' in report
+        server.on_request = None
+        run_trace('disable')
+        probe(prompt, [])
+        assert len(list((home/'.istack').rglob('events.jsonl')))==1
+        return
 
     for name in [*POLICY['skills'], 'swarm', 'arena']:
         first, results = probe('/istack:impact-mode Analise o cache sem alterar arquivos.',

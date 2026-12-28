@@ -57,7 +57,7 @@ class ClaudePlugin(unittest.TestCase):
         import tempfile
         from tools.setup import install
         with tempfile.TemporaryDirectory() as project:
-            self.assertEqual(install(project, with_pstack=True), 74)
+            self.assertEqual(install(project, with_pstack=True), 76)
             self.assertEqual(install(project, with_pstack=True), 0)
 
     def test_help_references_are_reachable_from_entrypoint(self):
@@ -133,7 +133,7 @@ class ClaudePlugin(unittest.TestCase):
                   re.findall(r"\]\(([^)]+/guide\.md)\)", router.read_text())]
         expected = []
         for entry in skills.glob("*/SKILL.md"):
-            if entry.parent.name in {"help", "impact-mode"}:
+            if entry.parent.name in {"help", "impact-mode", "history", "stats"}:
                 continue
             guide = entry.with_name("guide.md")
             self.assertIn("](guide.md)", entry.read_text())
@@ -144,7 +144,7 @@ class ClaudePlugin(unittest.TestCase):
 
     def test_portable_skill_tree(self):
         files = list((ROOT / "skills").glob("*/SKILL.md"))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 16)
         self.assertIn(ROOT / "skills/impact-mode/SKILL.md", files)
         for item in files:
             self.assertFalse(item.parent.is_symlink())

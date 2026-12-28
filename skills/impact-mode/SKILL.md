@@ -25,3 +25,5 @@ Consulte apenas os guias que resolvem a incerteza atual, sem invocar comandos ma
 Filtre dados na origem e use scripts para agregações. Evite reler arquivos inalterados. Delegue só com autorização e ganho que justifique o custo total. Use a [passagem](../help/references/handoff.md) antes de delegar ou entregar um briefing. Confira a evidência na fonte. Para retomar trabalho longo use a [ficha](references/decision.md).
 
 Conserve premissas, sinais disponíveis na decisão, previsão, incerteza e limites de dano entre etapas. Falha de contrato volta à especificação. Previsão refutada volta ao diagnóstico. Pare quando nova informação não mudar a escolha. Responda com decisão, evidência, risco residual e menor verificação que poderia inverter o resultado. Não invente dados nem autorização.
+
+Com ID de execução ativo, siga o [registro local](../../tools/observability/notes.md) sem interromper a tarefa.

@@ -1,0 +1,106 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/.istack/projects\" ]; then python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/observability/cli.py\" hook 2>/dev/null || :; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/.istack/projects\" ]; then python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/observability/cli.py\" hook 2>/dev/null || :; fi",
+            "timeout": 3
+          }
+        ],
+        "matcher": "^Skill$"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/.istack/projects\" ]; then python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/observability/cli.py\" hook 2>/dev/null || :; fi",
+            "timeout": 3
+          }
+        ],
+        "matcher": "^(Skill|Read)$"
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/.istack/projects\" ]; then python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/observability/cli.py\" hook 2>/dev/null || :; fi",
+            "timeout": 3
+          }
+        ],
+        "matcher": "^Skill$"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/.istack/projects\" ]; then python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/observability/cli.py\" hook 2>/dev/null || :; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/.istack/projects\" ]; then python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/observability/cli.py\" hook 2>/dev/null || :; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/.istack/projects\" ]; then python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/observability/cli.py\" hook 2>/dev/null || :; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/.istack/projects\" ]; then python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/observability/cli.py\" hook 2>/dev/null || :; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/.istack/projects\" ]; then python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/observability/cli.py\" hook 2>/dev/null || :; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

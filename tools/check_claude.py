@@ -104,11 +104,11 @@ def check(work, *, context=False):
     for file in DEST.rglob("*"):
         if file.is_file() and (dependency / file.relative_to(DEST)).read_bytes() != file.read_bytes():
             raise SystemExit(f"Pacote divergente em {file}")
-    for folder in ("skills", "tools", "integrations"):
+    for folder in ("skills", "tools", "integrations", "hooks", "schemas"):
         for file in (source / folder).rglob("*"):
             if file.is_file() and file.read_bytes() != (installed / file.relative_to(source)).read_bytes():
                 raise SystemExit(f"Conteúdo divergente no pacote: {file.name}")
-    for name, path, release, count in (("istack", installed, version, 14),
+    for name, path, release, count in (("istack", installed, version, 16),
                                        ("pstack", dependency, dep_version, 60)):
         details = plugin("details", f"{name}@istack")
         files = list((path / "skills").glob("*/SKILL.md"))
